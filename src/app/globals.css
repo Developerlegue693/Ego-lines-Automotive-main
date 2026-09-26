@@ -1,0 +1,1475 @@
+/* src/app/globals.css */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  /* No pure white or pure black anywhere: `text-white`, `bg-white/10`,
+     `bg-black/60` and friends resolve to a soft warm white and a deep
+     warm charcoal, which read as premium where #fff/#000 read as glare. */
+  --color-white: oklch(0.985 0.004 90);
+  --color-black: oklch(0.13 0.004 90);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  /* Manrope for headings, Inter for body/UI. `font-heading` is a real,
+     separate family here — not an alias of font-sans — so headings carry
+     their own voice. No bundled mono family on the public site: see
+     layout.tsx.
+
+     Each family resolves through an `--app-font-*` property rather than
+     naming the loaded font directly. This block is `inline`, so a utility
+     is compiled with its value written out — a family named here could not
+     be changed for one part of the application. Pointing at a property
+     instead lets the staff dashboard swap in its own families on its own
+     surface (see "Admin console" at the end of this file) while every
+     public page compiles and renders exactly as before. */
+  --font-sans: var(--app-font-sans);
+  --font-heading: var(--app-font-heading);
+  --font-mono: var(--app-font-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  /* Crownline brand tokens — used directly where the semantic
+     shadcn tokens aren't specific enough (e.g. gold accents that
+     are NOT "primary button", like active-nav-state underlines) */
+  --color-gold: var(--gold);
+  --color-gold-ink: var(--gold-ink);
+  --color-gold-foreground: var(--gold-foreground);
+  --color-gold-bright: var(--gold-bright);
+  --color-gold-bright-foreground: var(--gold-bright-foreground);
+  --color-charcoal: var(--charcoal);
+  --color-price: var(--price);
+  /* The deepest showroom black — the homepage's alternate band beneath the
+     dark canvas, so two dark sections in a row still read as two. */
+  --color-night: var(--night);
+
+  /* Staff dashboard surfaces. `sunken` is the recessed band behind a table
+     header or an inset list; the `rail-*` set paints the navigation rail,
+     which stays dark in both dashboard themes. Values live in :root and are
+     tuned for the dashboard under "Admin console" at the end of this file. */
+  --color-sunken: var(--sunken);
+  --color-canvas: var(--canvas);
+  --color-rail: var(--rail);
+  --color-rail-raised: var(--rail-raised);
+  --color-rail-border: var(--rail-border);
+  --color-rail-foreground: var(--rail-foreground);
+  --color-rail-muted: var(--rail-muted);
+  --color-rail-subtle: var(--rail-subtle);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* Motion — four speeds, each with a job. Don't add a fifth without
+     one.
+
+     --duration-fast       180ms  micro-interactions: buttons, links, arrows,
+                                  dropdowns. Snappy, never floaty.
+     --duration-base       320ms  section reveals, gallery and modal changes.
+     --duration-slow       360ms  the card hover gesture — lift, shadow, CTA.
+     --duration-cinematic  540ms  an image scaling inside its fixed crop.
+
+     The two slow steps exist because of the curve, not the clock. Paired
+     with the expo ease below, a 250ms hover has already travelled ~93% of
+     its distance by 125ms; the remaining half of the duration is a
+     near-stationary settle. Nominally that is motion, but it reads as an
+     instant state swap — which is exactly the "feels static" complaint a
+     vehicle card's hover attracts.
+
+     A card hover is the one place in this design where the movement is
+     meant to be *felt*, so it gets both a longer duration and a gentler
+     curve than the fast pair, while staying brisk enough that a customer
+     scanning a grid of cards never feels held up by it.
+
+     ── Tuning these two numbers ──────────────────────────────────────
+     `--duration-slow` and `--duration-cinematic` are the only two knobs
+     for "how fast does a vehicle card feel on hover" — everything that
+     reacts to hovering a card (the lift and shadow in `components/ui/
+     card.tsx`, the Explore cue and arrow in `vehicle-card.tsx`, and the
+     photograph's zoom via the shared `media-frame` utility below) reads
+     its speed from one of these two tokens rather than setting its own,
+     specifically so the whole gesture can be sped up or slowed down from
+     this one place. `--duration-cinematic` is kept at 1.5× `--duration-
+     slow` — the photograph should still be drifting closer after the
+     card itself has settled, which is what makes the two read as one
+     gesture with depth rather than as two properties animating in
+     lockstep — so change both together and keep that ratio rather than
+     tuning one in isolation. Currently 360ms/540ms — tightened from 480ms/720ms
+     in the professional-polish pass, which was itself 40% faster than this
+     design system's original 800ms/1200ms tuning (noted below) per
+     stakeholder request. Go lower than roughly 350ms/525ms and the lift
+     starts reading as a snap rather than a movement, the exact failure
+     the paragraph below describes at 600ms/900ms.
+
+     600ms/900ms was the first attempt at the original, slower tuning and
+     still read as a snap: the rise and the shadow arrived together, near
+     enough to instantly, and a gesture that resolves before the eye has
+     followed it is indistinguishable from no gesture at all. 800ms/1200ms
+     on the soft curve was roughly the point where a 6px rise stopped
+     being a state change and started being a movement. Both are still
+     hover-only, so a pointer that leaves early simply reverses.
+
+     --ease-crownline       fast-out expo. Correct for entrances and
+                            reveals, where content should arrive and settle.
+     --ease-crownline-soft  spreads the travel across the whole duration
+                            (~75% done at the halfway point, against ~93%
+                            for the expo). Use it wherever a long duration
+                            is the point — a curve that front-loads the
+                            movement makes the extra milliseconds invisible. */
+  --duration-fast: 180ms;
+  --duration-base: 320ms;
+  --duration-slow: 360ms;
+  --duration-cinematic: 540ms;
+  --ease-crownline: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-crownline-soft: cubic-bezier(0.4, 0.15, 0.3, 1);
+
+  /* ── Type scale ───────────────────────────────────────────────
+     A closed set of eight steps. The brief is explicit that font sizes
+     must not be chosen ad hoc per page, so pages use `text-display`,
+     `text-h1` … `text-meta` and never a raw `text-[2.375rem]`.
+
+     Display through h3 are fluid (clamp) so headline sizing is driven by
+     viewport width rather than by breakpoint-specific overrides scattered
+     across components — one definition holds from 320px to ultrawide.
+
+     Negative tracking tightens as size grows, which is what stops large
+     headings reading loose and web-default; the uppercase `meta` step
+     goes the other way with wide positive tracking for eyebrow labels. */
+  --text-display: var(--type-display);
+  --text-display--line-height: var(--type-display-line-height);
+  --text-display--letter-spacing: var(--type-display-letter-spacing);
+  --text-display--font-weight: var(--type-display-font-weight);
+
+  /* The homepage hero's three-line positioning statement. Its own step
+     because neither neighbour fits: `display` is sized for one or two short
+     words and breaks "Global Standards." across two lines beside the
+     vehicle finder, and `h1` is too quiet for the first thing on the site. */
+  --text-hero: var(--type-hero);
+  --text-hero--line-height: var(--type-display-line-height);
+  --text-hero--letter-spacing: var(--type-display-letter-spacing);
+  --text-hero--font-weight: var(--type-display-font-weight);
+
+  --text-h1: var(--type-h1);
+  --text-h1--line-height: var(--type-h1-line-height);
+  --text-h1--letter-spacing: var(--type-h1-letter-spacing);
+  --text-h1--font-weight: var(--type-h1-font-weight);
+
+  --text-h2: var(--type-h2);
+  --text-h2--line-height: var(--type-h2-line-height);
+  --text-h2--letter-spacing: var(--type-h2-letter-spacing);
+  --text-h2--font-weight: var(--type-h2-font-weight);
+
+  --text-h3: var(--type-h3);
+  --text-h3--line-height: var(--type-h3-line-height);
+  --text-h3--letter-spacing: var(--type-h3-letter-spacing);
+  --text-h3--font-weight: var(--type-h3-font-weight);
+
+  /* Card and tile headings — and, on a vehicle card, the price beside
+     them. Deliberately NOT fluid, unlike display–h3. A fluid heading is
+     sized by the viewport, but a card is sized by its grid column — and a
+     column gets *narrower* as a wide screen gains columns, so `text-h3` on
+     a card grows precisely where it has least room to grow. Holding one
+     size is what makes a catalogue read as a set of cards rather than as a
+     page of competing headlines.
+
+     21px, up from 17px. At the smaller size the vehicle and its price —
+     the two things a card exists to communicate — carried barely more
+     weight than the specification line underneath them, and a grid of
+     cards read as uniformly grey. This is the step that makes the identity
+     band the first thing the eye lands on after the photograph. */
+  --text-title: var(--type-title);
+  --text-title--line-height: var(--type-title-line-height);
+  --text-title--letter-spacing: var(--type-title-letter-spacing);
+  --text-title--font-weight: var(--type-title-font-weight);
+
+  --text-body-lg: var(--type-body-lg);
+  --text-body-lg--line-height: var(--type-body-lg-line-height);
+
+  --text-body: var(--type-body);
+  --text-body--line-height: var(--type-body-line-height);
+
+  --text-small: var(--type-small);
+  --text-small--line-height: var(--type-small-line-height);
+
+  /* Eyebrow / label / spec-key text. Always uppercase in use. */
+  --text-meta: var(--type-meta);
+  --text-meta--line-height: var(--type-meta-line-height);
+  --text-meta--letter-spacing: var(--type-meta-letter-spacing);
+  --text-meta--font-weight: var(--type-meta-font-weight);
+
+  /* ── Elevation ────────────────────────────────────────────────
+     Deliberately shallow. Premium reads as a soft, wide, low-opacity
+     shadow; a tight dark drop shadow reads as a generic Bootstrap card.
+     Each is two layers — a tight contact shadow plus a wide ambient one —
+     which is what makes the lift look like light rather than a filter. */
+  --shadow-subtle:
+    0 1px 3px oklch(0.2 0.01 90 / 0.04), 0 4px 16px oklch(0.2 0.01 90 / 0.04);
+  --shadow-raised:
+    0 2px 8px oklch(0.2 0.01 90 / 0.05), 0 16px 40px oklch(0.2 0.01 90 / 0.08);
+  --shadow-header: 0 1px 0 oklch(0.16 0.004 90 / 0.06), 0 4px 16px oklch(0.16 0.004 90 / 0.04);
+  /* Gold-tinted elevation for the primary CTA: two soft, gold-toned layers
+     and no dark contact layer — a dark line hugging a gold button read as
+     a black outline around its edge. `-strong` is the hover step. */
+  --shadow-gold:
+    0 2px 6px oklch(0.78 0.15 85 / 0.18), 0 8px 24px oklch(0.82 0.155 87 / 0.22);
+  --shadow-gold-strong:
+    0 4px 10px oklch(0.78 0.15 85 / 0.22), 0 14px 36px oklch(0.82 0.155 87 / 0.3);
+}
+
+:root {
+  /* Warm white surface — not pure #fff, carries a whisper of gold undertone */
+  --background: oklch(0.99 0.004 90);
+  --foreground: oklch(0.16 0.004 90);
+
+  --card: oklch(0.997 0.002 90);
+  --card-foreground: oklch(0.16 0.004 90);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.16 0.004 90);
+
+  /* Primary = the ONE gold CTA per surface (e.g. "GET A QUOTE" in the header).
+     Dark text on gold per the contrast/affordance rule in the brief —
+     measured at 10.3:1, so the label reads as confidently as the fill. */
+  --primary: var(--gold);
+  --primary-foreground: var(--gold-foreground);
+
+  /* Secondary = neutral supporting surface, not a second gold button.
+     Secondary CTAs ("TRACK MY ORDER") should use the outline Button
+     variant, which already reads --border/--background — no change needed there. */
+  --secondary: oklch(0.96 0.003 90);
+  --secondary-foreground: oklch(0.22 0.004 90);
+
+  --muted: oklch(0.96 0.003 90);
+  /* Secondary text: field hints, table headers, metadata. Measured at
+     7.1:1 on --card and 6.9:1 on --background. It was 0.5 (6.0:1) — inside
+     WCAG AA, but the whole dashboard is 13px secondary text and at that
+     size 6:1 reads as washed out rather than as quiet. Do not lighten it
+     again to make a page feel calmer; reduce how much of it there is. */
+  --muted-foreground: oklch(0.46 0.004 90);
+
+  /* Accent = gold-tinted hover/selected surface (nav active state,
+     selected filter chip, etc.) — distinct from --primary so we don't
+     end up with gold everywhere. */
+  --accent: oklch(0.955 0.03 88);
+  --accent-foreground: oklch(0.18 0.01 88);
+
+  /* 5.6:1 or better on white, its own 10% tint and the canvas — AA for the
+     12px bold text of a status badge, not only for large text. */
+  --destructive: oklch(0.51 0.2 27);
+
+  /* Semantic state colours, deliberately separate from the brand accent.
+     Gold means "Crownline" everywhere in this application; if it also meant
+     "published", an operator scanning a status column would have to work out
+     which sense applied each time. Both are desaturated toward the warm
+     neutral of the rest of the palette so a status column reads as part of
+     the page rather than as a traffic light bolted onto it. */
+  --success: oklch(0.52 0.11 155);
+  --warning: oklch(0.52 0.13 62);
+
+  --border: oklch(0.9 0.003 90);
+  --input: oklch(0.9 0.003 90);
+  --ring: var(--gold);
+
+  --chart-1: var(--gold);
+  --chart-2: oklch(0.55 0.02 90);
+  --chart-3: oklch(0.44 0.02 90);
+  --chart-4: oklch(0.32 0.01 90);
+  --chart-5: oklch(0.2 0 0);
+
+  --radius: 0.5rem;
+
+  --sidebar: oklch(0.97 0.003 90);
+  --sidebar-foreground: oklch(0.16 0.004 90);
+  --sidebar-primary: var(--gold);
+  --sidebar-primary-foreground: var(--gold-foreground);
+  --sidebar-accent: oklch(0.95 0.03 88);
+  --sidebar-accent-foreground: oklch(0.18 0.01 88);
+  --sidebar-border: oklch(0.9 0.003 90);
+  --sidebar-ring: var(--gold);
+
+  /* ── Brand gold, in two jobs ──────────────────────────────────
+     These are two tokens because one cannot do both jobs. A gold bright
+     enough to work as a *fill* is far too light to work as *text* on the
+     warm-white background: the previous single token measured 1.79:1
+     against --background, well under the 4.5:1 WCAG AA floor, which is
+     why gold eyebrows and active nav links read as washed out.
+
+     --gold      the champagne fill. Button backgrounds, rules, icons and
+                 text on dark surfaces. 10.3:1 against --gold-foreground.
+     --gold-ink  the same hue walked down in lightness until it is legible
+                 as text on a light surface. 5.5:1 against --background.
+
+     Use --gold when gold is the *background*, --gold-ink when gold is the
+     *ink*. On dark surfaces that distinction collapses, so the rule in the
+     base layer below re-points --gold-ink at --gold there and every
+     `text-gold-ink` in the app adapts without a per-surface class. */
+  --gold: oklch(0.83 0.155 87);
+  --gold-ink: oklch(0.52 0.11 72);
+  --gold-foreground: oklch(0.16 0.01 88);
+
+  /* --gold-bright  the third gold, and the only one that is allowed to be
+     loud. The champagne fill above is tuned to sit quietly across large
+     surfaces — headers, section rules, the single header CTA — and at the
+     size of a card's call to action that restraint reads as a dull, washed
+     tan rather than as gold. This is the same hue walked up in lightness
+     and chroma until it reads as metal at 100×36px.
+
+     It is deliberately NOT a replacement for --gold. Repainting the brand
+     gold this bright would put a saturated fill behind every primary
+     button on the site and break the ~10% accent ratio the design system
+     protects. Use it where gold has to carry a small element on its own —
+     currently the vehicle card's "Explore" cue — and use --gold
+     everywhere else. Dark ink on it throughout: 12.8:1. */
+  --gold-bright: oklch(0.855 0.155 88);
+  --gold-bright-foreground: oklch(0.18 0.02 80);
+
+  /* Money. A green — the colour a price is printed in, not the colour a
+     success toast is painted in, which is why it is its own token rather
+     than a second use of --success. Sharing that token would mean a price
+     and a confirmed payment were the same colour, and the moment an order
+     screen shows both side by side one of them is lying about what it
+     means.
+
+     Lighter than it first was (0.47), which read as bottle green — nearly
+     black at a glance, so the price lost the lift that made it worth
+     colouring at all. Held at this chroma so it still reads as considered
+     next to black type and gold rather than as the loudest thing on a card
+     whose job is to sell the photograph.
+
+     5.6:1 on --card, 5.2:1 on its own 10% tint (the price pill) and 5.0:1
+     on the grey catalogue canvas — AA for body-size text on every surface
+     it is used on, so a price is legible at any size. (It was 0.56 L, which
+     only cleared AA for large bold text.) */
+  --price: oklch(0.5 0.12 152);
+
+  --charcoal: oklch(0.22 0.004 90);
+  --night: oklch(0.125 0.004 90);
+
+  /* ── Families and type scale ───────────────────────────────────
+     The values behind `font-sans`/`font-heading`/`font-mono` and the
+     `text-display` … `text-meta` steps declared in the theme block above.
+     Defined here, on :root, so a surface with different needs (the staff
+     dashboard) can redefine them for its own subtree. The public site reads
+     these values and nothing else — change the scale here, not above. */
+  --app-font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --app-font-heading: var(--font-manrope), var(--font-inter), ui-sans-serif, sans-serif;
+  --app-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --type-display: clamp(2.5rem, 1.5rem + 4.4vw, 4.5rem);
+  --type-display-line-height: 0.95;
+  --type-display-letter-spacing: -0.035em;
+  --type-display-font-weight: 700;
+  --type-hero: clamp(2.25rem, 1rem + 3.6vw, 4.25rem);
+  --type-h1: clamp(2rem, 1.35rem + 2.6vw, 3rem);
+  --type-h1-line-height: 1.05;
+  --type-h1-letter-spacing: -0.03em;
+  --type-h1-font-weight: 700;
+  --type-h2: clamp(1.5rem, 1.15rem + 1.6vw, 2.25rem);
+  --type-h2-line-height: 1.15;
+  --type-h2-letter-spacing: -0.022em;
+  --type-h2-font-weight: 600;
+  --type-h3: clamp(1.1875rem, 1.05rem + 0.7vw, 1.5rem);
+  --type-h3-line-height: 1.3;
+  --type-h3-letter-spacing: -0.015em;
+  --type-h3-font-weight: 600;
+  --type-title: 1.3125rem;
+  --type-title-line-height: 1.35;
+  --type-title-letter-spacing: -0.012em;
+  --type-title-font-weight: 600;
+  --type-body-lg: 1.125rem;
+  --type-body-lg-line-height: 1.65;
+  /* 16px: the floor for running copy on a phone, and the size iOS will not
+     zoom a focused field past. */
+  --type-body: 1rem;
+  --type-body-line-height: 1.65;
+  --type-small: 0.875rem;
+  --type-small-line-height: 1.55;
+  --type-meta: 0.75rem;
+  --type-meta-line-height: 1.4;
+  --type-meta-letter-spacing: 0.14em;
+  --type-meta-font-weight: 600;
+
+  /* ── Primitive hooks ───────────────────────────────────────────
+     Measurements a shared primitive reads instead of hard-coding, so one
+     surface can tune density without forking the component.
+
+     --control-height  text inputs and native selects. 44px: the smallest
+                       reliably tappable field on a phone (see input.tsx).
+     --button-lift     how far a button rises under the pointer.
+     --shadow-overlay  dialogs. None on the public site, where the backdrop
+                       blur already separates the panel. */
+  --control-height: 2.75rem;
+  --button-lift: 0.125rem;
+  --alert-padding-x: 0.625rem;
+  --alert-padding-y: 0.5rem;
+  --dialog-padding: 1rem;
+  --dialog-title-size: 1rem;
+  --dialog-title-weight: 500;
+  --shadow-overlay: 0 0 #0000;
+  /* The chevron a native <select> draws once its platform arrow is removed
+     with `appearance-none`. A mid-grey that holds against both dashboard
+     themes, because a data URI cannot follow a custom property. */
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b8880' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  --sunken: oklch(0.965 0.003 90);
+  /* The catalogue ground: a soft warm grey behind the white product cards,
+     so each card reads as an object on a surface rather than a white box on
+     a white page. Light theme only — the catalogues are light pages. */
+  --canvas: oklch(0.955 0.004 85);
+  --rail: oklch(0.17 0.004 85);
+  --rail-raised: oklch(0.225 0.005 85);
+  --rail-border: oklch(1 0 0 / 0.07);
+  --rail-foreground: oklch(0.965 0.003 85);
+  --rail-muted: oklch(0.74 0.004 85);
+  --rail-subtle: oklch(0.6 0.004 85);
+
+  /* Height of a pinned mobile action bar, excluding the safe-area inset it
+     pads itself with. Declared once here because three separate things
+     have to agree on it: the bar's own row height, the footer's bottom
+     clearance, and how far the WhatsApp float lifts to clear it. */
+  --mobile-action-bar-height: 4.5rem;
+}
+
+.dark {
+  /* Deep black — main dark section background (hero, footer) */
+  --background: oklch(0.145 0.004 90);
+  --foreground: oklch(0.975 0.004 90);
+
+  /* Elevated surface black — cards/blocks sitting on the deep black */
+  --card: oklch(0.19 0.005 90);
+  --card-foreground: oklch(0.975 0.004 90);
+  --popover: oklch(0.19 0.005 90);
+  --popover-foreground: oklch(0.98 0.004 90);
+
+  /* Gold reads slightly brighter/more saturated on dark backgrounds
+     to hold contrast without going neon */
+  --primary: var(--gold);
+  --primary-foreground: var(--gold-foreground);
+
+  --secondary: oklch(0.245 0.005 90);
+  --secondary-foreground: oklch(0.96 0.004 90);
+
+  --muted: oklch(0.245 0.005 90);
+  --muted-foreground: oklch(0.72 0.004 90);
+
+  --accent: oklch(0.245 0.035 88);
+  --accent-foreground: oklch(0.96 0.02 88);
+
+  --destructive: oklch(0.704 0.191 22.216);
+
+  /* Lightened rather than inverted: the same hues at the light-mode
+     lightness would fail contrast against the dark ground. */
+  --success: oklch(0.74 0.13 155);
+  --warning: oklch(0.78 0.13 75);
+
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: var(--gold);
+
+  --chart-1: var(--gold);
+  --chart-2: oklch(0.6 0.02 90);
+  --chart-3: oklch(0.48 0.02 90);
+  --chart-4: oklch(0.36 0.01 90);
+  --chart-5: oklch(0.24 0 0);
+
+  --sidebar: oklch(0.19 0.005 90);
+  --sidebar-foreground: oklch(0.975 0.004 90);
+  --sidebar-primary: var(--gold);
+  --sidebar-primary-foreground: var(--gold-foreground);
+  --sidebar-accent: oklch(0.245 0.035 88);
+  --sidebar-accent-foreground: oklch(0.96 0.02 88);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: var(--gold);
+
+  /* The recessed surface — a field, a table header — on the public site's
+     dark sections. Defined here as well as in :root because `Input` paints
+     itself `dark:bg-sunken`: without a dark value the token fell through to
+     the light one and every field on a dark page came out white. */
+  --sunken: oklch(0.165 0.004 90);
+
+  --gold: oklch(0.83 0.155 87);
+  /* On a dark surface the fill gold is already the most legible gold
+     available (10.9:1), so ink and fill converge — same reasoning as the
+     [data-tone="dark"] rule in the base layer. */
+  --gold-ink: var(--gold);
+  --gold-foreground: oklch(0.14 0.01 88);
+  --gold-bright: oklch(0.87 0.16 90);
+  --gold-bright-foreground: oklch(0.14 0.01 88);
+  /* Lightened rather than inverted, for the same reason as --success and
+     --warning above: the light-mode green would fail contrast here. */
+  --price: oklch(0.78 0.13 158);
+  --charcoal: oklch(0.9 0.004 90);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background font-sans text-foreground;
+    /* Stops iOS Safari inflating text in landscape, which otherwise breaks
+       the fluid type scale on exactly the devices the brief prioritises. */
+    -webkit-text-size-adjust: 100%;
+  }
+  html {
+    @apply scroll-smooth;
+  }
+
+  /* Headings take the display family by default so no component has to
+     remember `font-heading`. Sizing still comes from the scale above —
+     this sets voice, not size. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading;
+    text-wrap: balance;
+  }
+
+  /* Keeps a lone short word from stranding on its own final line. */
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--gold);
+    color: var(--gold-foreground);
+  }
+
+  /* ── Dark surfaces ────────────────────────────────────────────
+     `data-tone="dark"` marks any region that paints itself on the deep
+     black end of the palette: the header over the hero, the footer, the
+     mobile drawer, and Section variant="dark".
+
+     Its job is to re-point --gold-ink at the fill gold. On a light surface
+     those are deliberately different colours (see the palette above); on a
+     dark one the fill gold is already the most legible gold available, so
+     they converge. Because --gold-ink is consumed through an `@theme
+     inline` token, redefining it on an ancestor re-resolves every
+     `text-gold-ink` underneath at runtime — which is what lets one class
+     be correct on both surfaces with no per-placement conditional.
+
+     Note what is deliberately NOT redefined here: --foreground and
+     --background. Section variant="dark" builds its own dark surface out
+     of `bg-foreground text-background`, so overriding either token in this
+     block would resolve against the element's own declarations and cancel
+     the very background it is describing. */
+  [data-tone="dark"] {
+    --gold-ink: var(--gold);
+  }
+
+
+  /* One consistent, visible keyboard focus treatment across every
+     interactive element — including plain links, which shadcn's component
+     styles don't otherwise cover. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* One icon voice. Every Lucide glyph on the site and in the dashboard is
+     drawn at the same stroke, whatever its size, so outlines never mix
+     weights side by side. Set here rather than per icon: a CSS declaration
+     outranks the SVG's own stroke-width attribute. */
+  svg.lucide {
+    stroke-width: 1.75;
+  }
+
+  /* Long unbroken strings — an email address, a pasted URL, a long part
+     number — wrap instead of pushing the page sideways. `anywhere` (not
+     `break-word`) because it also lowers the min-content width, which is
+     what lets a flex or grid item holding such a string shrink. Prose only:
+     table cells keep their words whole and scroll inside their container. */
+  :where(p, h1, h2, h3, h4, h5, h6, li, dt, dd, blockquote, figcaption, label, legend) {
+    overflow-wrap: anywhere;
+  }
+
+  /* ── Scroll reveal ────────────────────────────────────────────
+     The hidden starting state is applied ONLY when scripting is available
+     and the user has not asked for reduced motion.
+
+     That guard is load-bearing, not defensive dressing: this rule sets
+     `opacity: 0`, and the only thing that ever clears it is the
+     IntersectionObserver in use-reveal.ts. Applied unconditionally, any
+     visitor without JS — and every visitor who prefers reduced motion —
+     would get permanently invisible content. Scoping the hidden state to
+     the conditions under which it can actually be undone means the
+     content is simply visible by default everywhere else, and the
+     animation is pure enhancement on top.
+
+     Revealing is one-way: use-reveal.ts unobserves the element after the
+     first intersection, so content never re-animates or fades back out
+     while scrolling up (an explicit requirement in the brief). */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    [data-reveal] {
+      opacity: 0;
+      transform: translateY(var(--reveal-distance, 14px));
+      transition:
+        opacity var(--duration-base) var(--ease-crownline),
+        transform var(--duration-base) var(--ease-crownline);
+      transition-delay: var(--reveal-delay, 0ms);
+      will-change: opacity, transform;
+    }
+
+    [data-reveal="in"] {
+      opacity: 1;
+      transform: none;
+      /* Released once the element has landed so the compositor isn't
+         holding a layer for every revealed section on a long page. */
+      will-change: auto;
+    }
+  }
+
+  /* ── Page entrance ────────────────────────────────────────────
+     For content that is *already on screen* when a page opens, which the
+     scroll reveal above deliberately cannot serve: `[data-reveal]` waits
+     for an IntersectionObserver, and an element that starts in view has no
+     intersection to wait for — it simply appears with the page.
+
+     A CSS animation rather than a React state flip, so it costs no client
+     JavaScript, runs on the very first paint, and cannot leave content
+     stranded at `opacity: 0` if a bundle never arrives. `both` fill means
+     the element holds its final state once the animation has run, so this
+     plays exactly once per page load and never again.
+
+     Scoped to `prefers-reduced-motion: no-preference`. Unlike the reveal
+     block this needs no `(scripting: enabled)` guard — with the rule
+     inactive the element is simply visible, which is the correct
+     degradation rather than a trap.
+
+     `--entrance-delay` staggers siblings. Keep the offsets short: the
+     brief's rule is that a visitor should think "this feels smooth", not
+     "that page has an intro". */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-entrance] {
+      animation: crownline-entrance var(--duration-base) var(--ease-crownline)
+        both;
+      animation-delay: var(--entrance-delay, 0ms);
+    }
+
+    /* The hairline under a masthead heading — it draws itself outward from
+       the centre rather than fading, which is what makes the group read as
+       one composed movement instead of three things fading at once. */
+    [data-entrance="rule"] {
+      animation-name: crownline-entrance-rule;
+    }
+  }
+
+  /* Global reduced-motion honouring. Animation in this design is
+     decorative throughout — nothing communicates state through motion
+     alone — so collapsing it to near-zero is safe and complete. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ── Entrance keyframes ─────────────────────────────────────────
+   Consumed by the `[data-entrance]` rules in the base layer above. Defined
+   outside the layer because @keyframes is not affected by cascade layers
+   and keeping them here makes them easy to find alongside the other
+   motion primitives. */
+@keyframes crownline-entrance {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes crownline-entrance-rule {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+/* ── Inverse surfaces in the dark theme ─────────────────────────
+   The dashboard rail, its drawer and the sign-in screen paint themselves
+   with `bg-foreground text-background` and mark themselves
+   `data-tone="dark"`. In the light theme that is the deep black end of the
+   palette. Under `.dark` the two tokens swap, so the same classes would
+   paint the rail near-white — a dark mode whose navigation is the one light
+   thing on the screen.
+
+   Re-pointing the two tokens on the surface itself keeps it the deep black
+   it is designed to be. Custom properties declared on an element resolve for
+   that element's own `bg-foreground`, so no class at any call site changes.
+   Slightly deeper than the dark page background, so the rail still reads as
+   a distinct surface rather than merging into the content beside it.
+
+   Unlayered, after the `.dark` block, for the same reason as the button
+   rules below: it must win over the theme tokens on specificity alone. */
+.dark [data-tone="dark"] {
+  --foreground: oklch(0.075 0.003 90);
+  --background: oklch(0.98 0.004 90);
+}
+
+/* ── Neutral buttons on a dark surface ──────────────────────────
+   Descendant rules keyed off the data attributes Button already emits,
+   rather than extra variants threaded through every call site. The
+   alternative — an `onDark` prop passed down through the header, footer
+   and drawer — puts the same conditional in three places and guarantees
+   one of them eventually drifts.
+
+   Deliberately NOT inside `@layer base`. Tailwind's own utilities live in
+   `@layer utilities`, and layer order beats specificity: a base-layer rule
+   loses to `bg-background` on the variant no matter how specific it is.
+   Unlayered rules outrank every layer, which is exactly the escape hatch
+   this needs — kept narrow (two variants, one attribute) so it cannot
+   quietly swallow other overrides. */
+[data-tone="dark"] [data-slot="button"][data-variant="outline"] {
+  border-color: oklch(1 0 0 / 0.28);
+  background-color: transparent;
+  color: oklch(0.975 0.004 90);
+  box-shadow: none;
+}
+
+[data-tone="dark"] [data-slot="button"][data-variant="outline"]:hover {
+  border-color: oklch(1 0 0 / 0.55);
+  background-color: oklch(1 0 0 / 0.1);
+  color: oklch(0.985 0.004 90);
+}
+
+[data-tone="dark"] [data-slot="button"][data-variant="ghost"]:hover {
+  background-color: oklch(1 0 0 / 0.1);
+  color: oklch(0.985 0.004 90);
+}
+
+/* ── Utilities ──────────────────────────────────────────────────
+   Small, named, reusable pieces of the visual language. Kept here rather
+   than repeated as long class strings so the treatment stays consistent
+   and is changed in one place. */
+
+/* ── Named transition durations ─────────────────────────────────
+   Tailwind v4 has an `--ease-*` theme namespace but NO `--duration-*`
+   one. Its built-in `duration-*` utility only accepts a bare number, a
+   bracketed value, or the `duration-(--var)` shorthand — so `duration-fast`
+   and `duration-base`, used ~56 times across this codebase, matched
+   nothing and were silently dropped. Unknown utilities are not an error in
+   Tailwind; they simply produce no CSS.
+
+   The visible symptom was every transition in the application running at
+   `--default-transition-duration` (150ms) instead of the 250ms/400ms the
+   design system specifies. Easing was applied correctly the whole time,
+   because `ease-crownline` *is* a real namespace — which is what made it
+   look intentional: motion with the right curve at not far off half the
+   intended speed reads as a snap rather than as a mistake.
+
+   Registering them as real utilities fixes every existing call site at
+   once, and keeps `duration-fast` readable at the point of use rather than
+   pushing `duration-(--duration-fast)` into ~56 class strings.
+
+   Both `--tw-duration` and `transition-duration` are set, matching what
+   Tailwind's own duration utility emits: the `transition-*` utilities
+   resolve `transition-duration: var(--tw-duration, …)`, so setting the
+   variable is what makes this survive regardless of which class the
+   compiler happens to emit last. */
+@utility duration-fast {
+  --tw-duration: var(--duration-fast);
+  transition-duration: var(--duration-fast);
+}
+
+@utility duration-base {
+  --tw-duration: var(--duration-base);
+  transition-duration: var(--duration-base);
+}
+
+@utility duration-slow {
+  --tw-duration: var(--duration-slow);
+  transition-duration: var(--duration-slow);
+}
+
+@utility duration-cinematic {
+  --tw-duration: var(--duration-cinematic);
+  transition-duration: var(--duration-cinematic);
+}
+
+/* Lining, fixed-width figures. For prices, mileage, years, spec tables and
+   CLM reference numbers — anywhere digits sit in a column or update in
+   place and must not jitter. */
+@utility tabular {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* The uppercase eyebrow label used above section headings. */
+@utility eyebrow {
+  font-family: var(--font-heading);
+  font-size: var(--text-meta);
+  line-height: var(--text-meta--line-height);
+  letter-spacing: var(--text-meta--letter-spacing);
+  font-weight: var(--text-meta--font-weight);
+  text-transform: uppercase;
+}
+
+/* Soft gold ambient glow for high-priority CTA blocks on dark surfaces.
+   A wide, very low-opacity radial — it should read as warm light in the
+   room, never as a visible circle. */
+@utility gold-ambient {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    /* Bleeds vertically but NOT horizontally.
+       An earlier `inset: -20% -10%` let the glow extend 10% past each
+       edge. Vertically that is free — it just overlaps the neighbouring
+       section. Horizontally it added its width to the document's
+       scrollable area, and on a 390px phone that 39px of invisible
+       overhang was enough to make the page wider than the screen. Mobile
+       browsers respond by shrinking the whole layout to fit, which pushed
+       the header's menu button off the right edge of the display.
+
+       The horizontal spread is recovered inside the gradient instead,
+       where an oversized ellipse costs nothing: it paints wider than the
+       box and is simply clipped, rather than claiming layout width. */
+    inset-block: -20%;
+    inset-inline: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(
+      ellipse 130% 100% at 50% 40%,
+      oklch(0.8 0.145 85 / 0.2) 0%,
+      oklch(0.8 0.145 85 / 0.07) 35%,
+      transparent 70%
+    );
+  }
+}
+
+/* Wraps an image so it can scale on hover without nudging the layout —
+   the crop stays fixed and only the picture inside it moves. Pairs with
+   `group-hover/card:scale-[1.06]` on the <Image> itself.
+
+   The transition lives here rather than on each call site so every framed
+   photograph on the site moves at one speed. It is the slowest step in the
+   scale: a photograph drifting closer should be something a viewer notices
+   having happened, not something they watch happen. */
+@utility media-frame {
+  overflow: hidden;
+  position: relative;
+  background-color: var(--muted);
+
+  /* `scale` and `translate` are named alongside `transform` because
+     Tailwind v4 compiles `scale-[1.08]` to the standalone `scale`
+     property, not to a `transform` function. A transition naming only
+     `transform` therefore animates nothing at all, and the photograph
+     jumps to its zoomed size the instant the pointer arrives — which is
+     what made a 900ms "cinematic" step read as no motion whatsoever. */
+  & img {
+    transition:
+      transform var(--duration-cinematic) var(--ease-crownline-soft),
+      translate var(--duration-cinematic) var(--ease-crownline-soft),
+      scale var(--duration-cinematic) var(--ease-crownline-soft);
+  }
+}
+
+/* Hides a scroll container's scrollbar without disabling the scrolling.
+
+   Only for a strip that carries its own affordance — the vehicle
+   carousel sizes its cards so the next one always peeks past the edge,
+   and pairs that with arrow buttons above `sm`. Never put this on a
+   region where the scrollbar is the only thing telling a visitor there is
+   more to see. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Reserves the space a pinned mobile action bar occupies, so content above
+   it can still be scrolled fully into view. */
+@utility action-bar-clearance {
+  height: calc(var(--mobile-action-bar-height) + env(safe-area-inset-bottom));
+}
+
+/* ── Pinned mobile action bar ───────────────────────────────────
+   A page that pins a primary action to the bottom of a phone screen marks
+   itself with `data-mobile-action-bar`. Two things elsewhere in the shell
+   then have to move out of its way, and neither is a descendant of the
+   page — the footer and the WhatsApp float are siblings rendered by the
+   public layout. `:has()` on <body> is what lets a page reach them without
+   the layout having to know which route it is rendering.
+
+   Deliberately unlayered, for the same reason as the dark-surface button
+   rules above: the float sets its own `bottom` through a Tailwind utility,
+   and layer order beats specificity, so a rule inside `@layer base` would
+   lose to it however specific it was.
+
+   Only below `lg` — the bar is `lg:hidden`, so above that breakpoint there
+   is nothing to clear. */
+@media (width < 64rem) {
+  body:has([data-mobile-action-bar]) [data-slot="site-footer"] {
+    /* The footer element carries no padding of its own (its Container
+       does), so this is pure clearance rather than an override. */
+    padding-bottom: calc(var(--mobile-action-bar-height) + env(safe-area-inset-bottom));
+  }
+
+  body:has([data-mobile-action-bar]) [data-slot="whatsapp-float"] {
+    bottom: calc(
+      var(--mobile-action-bar-height) + max(1.25rem, env(safe-area-inset-bottom)) + 0.75rem
+    );
+  }
+}
+
+/* Fallback for a browser without :has(). Both rules above silently do
+   nothing there, which would leave the float sitting on top of the bar's
+   right end — so the bar reserves the float's own footprint instead
+   (56px button + 20px inset + clearance). Everything stays reachable; it
+   just costs width that :has() gets back. */
+@supports not selector(:has(*)) {
+  @media (width < 64rem) {
+    [data-mobile-action-bar] {
+      padding-right: 5.25rem;
+    }
+  }
+}
+
+/* Settings search: the setting a result lands on glows gold once, briefly,
+   so the eye finds it after the scroll. */
+@keyframes settings-search-hit {
+  0%,
+  35% {
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--gold) 55%, transparent);
+    background-color: color-mix(in oklch, var(--gold) 8%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 3px transparent;
+    background-color: transparent;
+  }
+}
+
+[data-search-hit] {
+  border-radius: 0.625rem;
+  animation: settings-search-hit 1.8s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-search-hit] {
+    animation-duration: 1ms;
+    outline: 2px solid var(--gold);
+    outline-offset: 4px;
+  }
+}
+
+/* ══ Showroom motion ═══════════════════════════════════════════════════
+   The public site's marketing surfaces are where motion is part of the brief rather
+   than a courtesy: words rise into place, routes draw themselves, counts run
+   up. Everything here is CSS, so it costs no client JavaScript beyond the
+   one-line observer in components/motion/in-view.tsx, and it follows the two
+   rules the rest of this file keeps:
+
+   - Hidden starting states exist only under
+     `(scripting: enabled) and (prefers-reduced-motion: no-preference)`. A
+     visitor without JavaScript, or who has asked for less motion, gets the
+     finished page and nothing to wait for.
+   - Reveals are one-way. `data-inview` flips to "true" once and never back,
+     so nothing fades out or re-animates on the way back up the page.
+
+   Two triggers:
+     .load-*  plays on first paint — only for the hero, which is already on
+              screen and must not wait for hydration to become readable.
+     .rv-*    plays when the nearest `[data-inview]` ancestor scrolls into
+              view. Do not nest two InView wrappers: an inner, unrevealed one
+              would be matched through its revealed parent.
+
+   Stagger is `--d` (a delay in ms) set inline per element. */
+
+@property --count {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+/* A number that counts up from zero. The target is `--to`; the visible
+   figure is drawn by a CSS counter, so the markup pairs it with a real,
+   screen-reader-only number (see components/motion/count-up.tsx). Where
+   `@property` is unsupported the animation is discrete and the final figure
+   simply appears. */
+.count-up {
+  --count: var(--to, 0);
+  counter-reset: count var(--count);
+}
+
+.count-up::after {
+  content: counter(count);
+}
+
+/* The gold sweep across the hero's last line. Static gold under reduced
+   motion — the gradient is still clipped to the text, only the sweep stops. */
+.text-gold-sheen {
+  background-image: linear-gradient(
+    100deg,
+    var(--gold) 0%,
+    var(--gold) 38%,
+    oklch(0.97 0.05 92) 50%,
+    var(--gold) 62%,
+    var(--gold) 100%
+  );
+  background-size: 260% 100%;
+  background-position: 0% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* A faint dot lattice for dark feature bands. Masked towards the edges so
+   it reads as texture in the middle of the section, never as a pattern
+   that stops at a hard line. */
+.bg-dot-grid {
+  background-image: radial-gradient(oklch(1 0 0 / 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, black 30%, transparent 80%);
+}
+
+/* The deeper glass pane behind the hero's words: opaque where the copy sits
+   and clearing away from it — upwards on a phone, where the copy fills the
+   lower screen; rightwards from `lg`, where it sits on the left. */
+.hero-glass {
+  mask-image: linear-gradient(to top, black 45%, transparent 90%);
+}
+
+@media (width >= 64rem) {
+  .hero-glass {
+    mask-image: linear-gradient(to right, black 22%, transparent 62%);
+  }
+}
+
+/* The FAQ accordion opens by animating its height, where the browser can
+   interpolate to `auto`; elsewhere it opens instantly, which is still correct.
+   The question and answer themselves are plain, readable text either way. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (interpolate-size: allow-keywords) {
+    .faq-item {
+      interpolate-size: allow-keywords;
+    }
+
+    .faq-item::details-content {
+      block-size: 0;
+      overflow-y: clip;
+      opacity: 0;
+      transition:
+        block-size var(--duration-base) var(--ease-crownline),
+        opacity var(--duration-base) var(--ease-crownline),
+        content-visibility var(--duration-base) allow-discrete;
+    }
+
+    .faq-item[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
+}
+
+@keyframes home-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes home-word {
+  from {
+    transform: translateY(110%) rotate(4deg);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes home-slide-left {
+  from {
+    opacity: 0;
+    transform: translateX(48px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes home-settle {
+  from {
+    scale: 1.14;
+  }
+  to {
+    scale: 1;
+  }
+}
+
+@keyframes home-count {
+  from {
+    --count: 0;
+  }
+}
+
+@keyframes home-sheen {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+
+@keyframes home-scroll-cue {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes home-pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklch, var(--gold) 55%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 12px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .load-rise {
+    animation: home-rise 600ms var(--ease-crownline) var(--d, 0ms) both;
+  }
+
+  .load-word {
+    animation: home-word 640ms var(--ease-crownline) var(--d, 0ms) both;
+  }
+
+  .load-slide-left {
+    animation: home-slide-left 700ms var(--ease-crownline) var(--d, 0ms) both;
+  }
+
+  .load-settle {
+    animation: home-settle 1800ms var(--ease-crownline) both;
+  }
+
+  .load-count {
+    animation: home-count 1200ms var(--ease-crownline) var(--d, 0ms) both;
+  }
+
+  .text-gold-sheen.load-word {
+    animation:
+      home-word 640ms var(--ease-crownline) var(--d, 0ms) both,
+      home-sheen 1000ms var(--ease-crownline-soft) calc(var(--d, 0ms) + 700ms) both;
+  }
+
+  .scroll-cue-dot {
+    animation: home-scroll-cue 1800ms var(--ease-crownline-soft) 3;
+  }
+
+  .pulse-ring {
+    animation: home-pulse-ring 1800ms var(--ease-crownline-soft) infinite;
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-inview] .rv-up {
+    opacity: 0;
+    transform: translateY(32px);
+    transition:
+      opacity 560ms var(--ease-crownline) var(--d, 0ms),
+      transform 560ms var(--ease-crownline) var(--d, 0ms);
+  }
+
+  [data-inview] .rv-word {
+    transform: translateY(110%) rotate(4deg);
+    transition: transform 600ms var(--ease-crownline) var(--d, 0ms);
+  }
+
+  /* Icons arrive with a slight overshoot — the one spring on the page, kept
+     to something the size of a thumbnail. */
+  [data-inview] .rv-icon {
+    opacity: 0;
+    transform: scale(0.4) rotate(-18deg);
+    transition:
+      opacity 360ms var(--ease-crownline) var(--d, 0ms),
+      transform 700ms cubic-bezier(0.34, 1.56, 0.64, 1) var(--d, 0ms);
+  }
+
+  [data-inview] .rv-draw-x,
+  [data-inview] .rv-draw-y {
+    transition: transform 1200ms var(--ease-crownline-soft) var(--d, 0ms);
+  }
+
+  [data-inview] .rv-draw-x {
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+
+  [data-inview] .rv-draw-y {
+    transform: scaleY(0);
+    transform-origin: center top;
+  }
+
+  [data-inview] .rv-pop {
+    opacity: 0;
+    transform: scale(0.3);
+    transition:
+      opacity 400ms var(--ease-crownline) var(--d, 0ms),
+      transform 700ms cubic-bezier(0.34, 1.56, 0.64, 1) var(--d, 0ms);
+  }
+
+  /* A photograph uncovered from the bottom edge up while it settles from a
+     slight zoom — the frame opens, then the picture comes to rest in it. */
+  [data-inview] .rv-unveil {
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path 800ms var(--ease-crownline) var(--d, 0ms);
+  }
+
+  [data-inview] .rv-unveil img {
+    scale: 1.2;
+    transition: scale 1200ms var(--ease-crownline) var(--d, 0ms);
+  }
+
+  /* Counts from zero when revealed. Transitioning a registered property is
+     what lets a CSS counter animate without an animation that would already
+     have finished by the time the figure scrolls into view. */
+  [data-inview] .rv-count {
+    --count: 0;
+    transition: --count 1200ms var(--ease-crownline) var(--d, 0ms);
+  }
+
+  [data-inview="true"] .rv-count {
+    --count: var(--to, 0);
+  }
+
+  [data-inview="true"] :is(.rv-up, .rv-word, .rv-icon, .rv-draw-x, .rv-draw-y, .rv-pop) {
+    opacity: 1;
+    transform: none;
+  }
+
+  [data-inview="true"] .rv-unveil {
+    clip-path: inset(0 0 0 0);
+  }
+
+  [data-inview="true"] .rv-unveil img {
+    scale: 1;
+  }
+}
+
+/* ══ Admin console ═══════════════════════════════════════════════════
+   The staff dashboard's own surface: the same brand — the gold, the
+   warm neutrals — tuned for a tool used all day rather than a showroom.
+
+   Everything here is a redefinition of existing tokens, scoped to
+   `[data-admin]`. That attribute is set by the admin layout on the wrapper
+   around every staff screen, and mirrored onto <html> after hydration so
+   dialogs and menus portalled to <body> resolve the same values (see
+   components/admin/admin-surface.tsx). No component reads an admin-only
+   token by a different name, so a primitive shared with the public site
+   renders in dashboard proportions here and unchanged everywhere else.
+
+   What changes, and why:
+   - Families: Geist for the interface, Geist Mono for references — order,
+     quote and tracking numbers an operator matches character by character.
+     Money, dates and counts stay in Geist with tabular figures: in a
+     monospace face the thousands separator takes a full cell, and
+     "$47 , 875" reads as broken.
+   - Scale: fixed steps an operator's eye learns once, sized for panels
+     rather than for a hero. A 40px page title belongs on a showroom page;
+     on a list an operator opens forty times a day it is noise.
+   - Surfaces: an off-white canvas with brighter panels and hairline
+     borders, so structure comes from edges rather than shadows.
+   - Motion: controls do not rise under the pointer. A console that moves
+     under every hover feels busy; colour and border carry the feedback.
+
+   Deliberately unlayered, after :root and .dark, so these win on
+   specificity against the defaults and nothing else has to change order.
+   The light block excludes `.dark`, so on <html>, where both markers sit
+   together in the dark theme, only the dark block applies. */
+[data-admin] {
+  --app-font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --app-font-heading: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --app-font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --type-h1: 1.875rem;
+  --type-h1-line-height: 1.2;
+  --type-h1-letter-spacing: -0.028em;
+  --type-h1-font-weight: 600;
+  --type-h2: 1.625rem;
+  --type-h2-line-height: 1.2;
+  --type-h2-letter-spacing: -0.026em;
+  --type-h2-font-weight: 600;
+  --type-h3: 1rem;
+  --type-h3-line-height: 1.4;
+  --type-h3-letter-spacing: -0.012em;
+  --type-h3-font-weight: 600;
+  --type-title: 0.9375rem;
+  --type-title-line-height: 1.4;
+  --type-title-letter-spacing: -0.008em;
+  --type-title-font-weight: 600;
+  --type-body-lg: 0.9375rem;
+  --type-body-lg-line-height: 1.6;
+  --type-body: 0.875rem;
+  --type-body-line-height: 1.55;
+  --type-small: 0.8125rem;
+  --type-small-line-height: 1.5;
+  --type-meta: 0.6875rem;
+  --type-meta-line-height: 1.4;
+  --type-meta-letter-spacing: 0.06em;
+  --type-meta-font-weight: 500;
+
+  --control-height: 2.5rem;
+  --button-lift: 0px;
+  --alert-padding-x: 1rem;
+  --alert-padding-y: 0.75rem;
+  --dialog-padding: 1.5rem;
+  --dialog-title-size: 1.0625rem;
+  --dialog-title-weight: 600;
+  --radius: 0.5rem;
+
+  font-family: var(--app-font-sans);
+}
+
+/* Phones keep the full 44px field: the density a desk needs is a
+   mis-tap on a touch screen. */
+/* A touch screen of any width gets the full 44px field, tablets included. */
+@media (pointer: coarse) {
+  [data-admin] {
+    --control-height: 2.75rem;
+  }
+}
+
+@media (width < 48rem) {
+  [data-admin] {
+    --control-height: 2.75rem;
+    --type-h2: 1.375rem;
+    /* A phone gets readable running copy even in the dense dashboard. */
+    --type-body: 1rem;
+    --type-body-lg: 1rem;
+  }
+}
+
+[data-admin]:not(.dark) {
+  --background: oklch(0.973 0.002 85);
+  --foreground: oklch(0.2 0.006 85);
+  --card: oklch(0.996 0.001 85);
+  --card-foreground: oklch(0.2 0.006 85);
+  --popover: oklch(0.996 0.001 85);
+  --popover-foreground: oklch(0.2 0.006 85);
+  --secondary: oklch(0.953 0.003 85);
+  --secondary-foreground: oklch(0.24 0.006 85);
+  --muted: oklch(0.953 0.003 85);
+  /* 7.3:1 on --card. Most of a dashboard is secondary text at 13px; it
+     has to read as quiet, not as faint. */
+  --muted-foreground: oklch(0.465 0.006 85);
+  --accent: oklch(0.955 0.03 88);
+  --accent-foreground: oklch(0.2 0.01 88);
+  --border: oklch(0.908 0.004 85);
+  /* Fields carry a slightly firmer edge than panels, so an empty input
+     still reads as somewhere to type. */
+  --input: oklch(0.872 0.005 85);
+  --sunken: oklch(0.963 0.003 85);
+
+  --shadow-subtle: 0 1px 3px oklch(0.2 0.01 85 / 0.04), 0 2px 8px oklch(0.2 0.01 85 / 0.03);
+  --shadow-raised: 0 2px 6px oklch(0.2 0.01 85 / 0.04), 0 12px 28px -6px oklch(0.2 0.01 85 / 0.1);
+  --shadow-overlay: 0 1px 2px oklch(0.2 0.01 85 / 0.06), 0 24px 56px -12px oklch(0.2 0.01 85 / 0.28);
+  /* The gold button as a crisp object rather than a glow: a soft, warm
+     lift and a hairline of light along the top edge. No tight dark
+     contact layer — at 1px/2px it drew a dark line under every button. */
+  --shadow-gold: 0 1px 4px oklch(0.6 0.12 80 / 0.14), 0 4px 12px oklch(0.7 0.13 85 / 0.12), inset 0 1px 0 oklch(1 0 0 / 0.3);
+  --shadow-gold-strong: 0 2px 8px oklch(0.6 0.12 80 / 0.18), 0 8px 20px oklch(0.7 0.13 85 / 0.16), inset 0 1px 0 oklch(1 0 0 / 0.34);
+}
+
+[data-admin] .dark,
+[data-admin].dark {
+  --background: oklch(0.152 0.003 85);
+  --foreground: oklch(0.955 0.003 85);
+  --card: oklch(0.188 0.004 85);
+  --card-foreground: oklch(0.955 0.003 85);
+  --popover: oklch(0.205 0.004 85);
+  --popover-foreground: oklch(0.955 0.003 85);
+  --secondary: oklch(0.235 0.004 85);
+  --secondary-foreground: oklch(0.93 0.003 85);
+  --muted: oklch(0.235 0.004 85);
+  --muted-foreground: oklch(0.72 0.005 85);
+  --accent: oklch(0.262 0.035 88);
+  --accent-foreground: oklch(0.95 0.02 88);
+  --border: oklch(1 0 0 / 0.085);
+  --input: oklch(1 0 0 / 0.14);
+  --sunken: oklch(0.17 0.003 85);
+
+  --rail: oklch(0.118 0.003 85);
+  --rail-raised: oklch(0.19 0.004 85);
+  --rail-border: oklch(1 0 0 / 0.06);
+
+  --shadow-subtle: 0 2px 8px oklch(0 0 0 / 0.18);
+  --shadow-raised: 0 4px 12px oklch(0 0 0 / 0.16), 0 16px 36px -8px oklch(0 0 0 / 0.32);
+  --shadow-overlay: 0 0 0 1px oklch(1 0 0 / 0.06), 0 28px 64px -12px oklch(0 0 0 / 0.7);
+  --shadow-gold: 0 4px 14px oklch(0 0 0 / 0.22), inset 0 1px 0 oklch(1 0 0 / 0.3);
+  --shadow-gold-strong: 0 8px 22px oklch(0 0 0 / 0.28), inset 0 1px 0 oklch(1 0 0 / 0.34);
+}
+
+/* The catalogue filter panel, collapsed on a phone from first paint rather
+   than after hydration (which moved everything below it). Scripting only:
+   without JavaScript the panel must stay open and usable. Unlayered on
+   purpose: the panel's children carry display utilities (`grid`, `flex`) from
+   the utilities layer, which a rule inside a layer could never override. */
+@media (scripting: enabled) and (width < 40rem) {
+  details[data-phone-collapsed]:not([data-hydrated]) > :not(summary) {
+    display: none;
+  }
+}
