@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EGO-Lines Automotive — Website &amp; Dashboard Guide</title>
+<style>
+  @page {
+    size: A4;
+    margin: 20mm 18mm 20mm 18mm;
+    @bottom-left { content: "EGO-Lines Automotive · Website & Dashboard Guide"; font: 8pt "Liberation Sans", sans-serif; color: #8a8378; }
+    @bottom-right { content: "Page " counter(page); font: 8pt "Liberation Sans", sans-serif; color: #8a8378; }
+  }
+  @page cover { margin: 0; @bottom-left { content: none } @bottom-right { content: none } }
+
+  :root {
+    --black: #0d0d0d;
+    --charcoal: #1f1e1c;
+    --gold: #b8955a;
+    --gold-ink: #8c6b33;
+    --gold-soft: #f4ecdd;
+    --warm: #faf8f4;
+    --line: #e4ded3;
+    --muted: #6b665d;
+    --ok: #2f6b45;
+    --warn: #8a5a12;
+    --bad: #9b2c2c;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font-family: "Liberation Sans", "DejaVu Sans", Arial, sans-serif; font-size: 10pt; line-height: 1.5; color: #1c1b19; }
+
+  /* ── Cover ─────────────────────────────── */
+  .cover { page: cover; height: 297mm; width: 210mm; position: relative; background: var(--black); color: #fff; overflow: hidden; break-after: page; }
+  .cover-img { position: absolute; inset: 0; background: url("hero.jpg") center/cover no-repeat; opacity: .42; }
+  .cover-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(13,13,13,.55) 0%, rgba(13,13,13,.2) 38%, rgba(13,13,13,.92) 72%, #0d0d0d 100%); }
+  .cover-inner { position: absolute; left: 22mm; right: 22mm; bottom: 30mm; }
+  .cover-top { position: absolute; top: 22mm; left: 22mm; right: 22mm; display: flex; justify-content: space-between; font-size: 8.5pt; letter-spacing: .22em; text-transform: uppercase; color: #d9c7a3; }
+  .cover .eyebrow { color: var(--gold); letter-spacing: .28em; font-size: 9pt; text-transform: uppercase; margin-bottom: 6mm; }
+  .cover h1 { font-size: 34pt; line-height: 1.08; margin: 0 0 6mm; font-weight: 700; letter-spacing: -.01em; }
+  .cover .rule { width: 28mm; height: 2px; background: var(--gold); margin: 8mm 0; }
+  .cover p { color: #d6d2ca; font-size: 11pt; max-width: 135mm; margin: 0 0 3mm; }
+  .cover .meta { margin-top: 12mm; display: flex; gap: 14mm; font-size: 8.5pt; color: #a9a398; }
+  .cover .meta b { display: block; color: #fff; font-size: 9.5pt; font-weight: 600; margin-top: 1mm; }
+
+  /* ── Typography ────────────────────────── */
+  h1.part { font-size: 24pt; margin: 0 0 3mm; letter-spacing: -.01em; }
+  .part-page { break-before: page; }
+  .part-banner { background: var(--black); color: #fff; padding: 14mm 12mm; border-radius: 3mm; margin-bottom: 8mm; position: relative; overflow: hidden; }
+  .part-banner .num { color: var(--gold); font-size: 9pt; letter-spacing: .28em; text-transform: uppercase; }
+  .part-banner h1 { color: #fff; font-size: 24pt; margin: 2mm 0 3mm; }
+  .part-banner p { color: #cfcac0; margin: 0; max-width: 140mm; }
+  .part-banner::after { content: ""; position: absolute; right: -20mm; top: -20mm; width: 70mm; height: 70mm; border-radius: 50%; background: radial-gradient(circle, rgba(184,149,90,.28), rgba(184,149,90,0) 70%); }
+  h2 { font-size: 15pt; margin: 9mm 0 3mm; padding-bottom: 2mm; border-bottom: 1px solid var(--line); break-after: avoid; }
+  h2 .n { color: var(--gold-ink); font-weight: 700; margin-right: 2.5mm; }
+  h3 { font-size: 11.5pt; margin: 6mm 0 2mm; break-after: avoid; color: var(--charcoal); }
+  h4 { font-size: 10pt; margin: 4mm 0 1.5mm; break-after: avoid; color: var(--gold-ink); text-transform: uppercase; letter-spacing: .06em; font-size: 8.5pt; }
+  p { margin: 0 0 2.6mm; }
+  ul, ol { margin: 0 0 3mm; padding-left: 5.5mm; }
+  li { margin-bottom: 1.2mm; }
+  strong { color: #111; }
+  .lead { font-size: 11pt; color: #34322e; }
+  .muted { color: var(--muted); }
+  code, .mono { font-family: "DejaVu Sans Mono", "Liberation Mono", monospace; font-size: 8.6pt; background: #f2efe9; padding: .3mm 1.2mm; border-radius: 1mm; }
+  .ui { font-weight: 700; color: #111; }
+  .ui::before { content: "‹"; color: var(--gold-ink); margin-right: .6mm; }
+  .ui::after { content: "›"; color: var(--gold-ink); margin-left: .6mm; }
+  .path { font-weight: 600; color: var(--gold-ink); }
+
+  /* ── Blocks ────────────────────────────── */
+  .callout { border-left: 3px solid var(--gold); background: var(--gold-soft); padding: 3mm 4mm; margin: 3mm 0 4mm; border-radius: 0 2mm 2mm 0; break-inside: avoid; }
+  .callout.warn { border-color: #c98a2b; background: #fbf1e1; }
+  .callout.info { border-color: #3a3a3a; background: #f3f2ef; }
+  .callout .t { font-weight: 700; display: block; margin-bottom: 1mm; font-size: 9.5pt; }
+  .callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 5mm; font-size: 9pt; break-inside: auto; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  th { text-align: left; background: var(--charcoal); color: #fff; font-weight: 600; padding: 2mm 2.5mm; font-size: 8.5pt; }
+  td { padding: 2mm 2.5mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:nth-child(even) td { background: #fbfaf7; }
+  td:first-child { font-weight: 600; }
+  table.plain td:first-child { font-weight: 400; }
+
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 2mm 0 4mm; }
+  .steps > li { counter-increment: s; position: relative; padding: 0 0 0 10mm; margin-bottom: 2.6mm; break-inside: avoid; }
+  .steps > li::before { content: counter(s); position: absolute; left: 0; top: -.3mm; width: 6.5mm; height: 6.5mm; border-radius: 50%; background: var(--black); color: var(--gold); font-weight: 700; font-size: 8.5pt; display: flex; align-items: center; justify-content: center; }
+
+  .flow { display: flex; flex-wrap: wrap; gap: 1.5mm; align-items: center; margin: 3mm 0 5mm; break-inside: avoid; }
+  .flow span.s { background: var(--black); color: #fff; padding: 1.8mm 3mm; border-radius: 1.5mm; font-size: 8.5pt; font-weight: 600; }
+  .flow span.s.g { background: var(--gold); color: #111; }
+  .flow span.s.l { background: #fff; color: #111; border: 1px solid var(--line); }
+  .flow span.a { color: var(--gold-ink); font-weight: 700; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin: 3mm 0 4mm; }
+  .card { border: 1px solid var(--line); border-radius: 2mm; padding: 3.5mm 4mm; background: #fff; break-inside: avoid; }
+  .card h4 { margin-top: 0; }
+  .card p:last-child, .card ul:last-child { margin-bottom: 0; }
+
+  .toc { columns: 2; column-gap: 10mm; font-size: 9.5pt; }
+  .toc .grp { break-inside: avoid; margin-bottom: 4mm; }
+  .toc .grp b { display: block; color: var(--gold-ink); text-transform: uppercase; letter-spacing: .08em; font-size: 8pt; margin-bottom: 1mm; }
+  .toc a { color: #1c1b19; text-decoration: none; display: block; padding: .6mm 0; border-bottom: 1px dotted #d8d1c4; }
+
+  .badge { display: inline-block; font-size: 7.8pt; font-weight: 700; padding: .3mm 1.8mm; border-radius: 5mm; border: 1px solid; white-space: nowrap; }
+  .b-ok { color: var(--ok); border-color: #9cc2a8; background: #eef6f0; }
+  .b-warn { color: var(--warn); border-color: #e2c38f; background: #fcf4e6; }
+  .b-mut { color: #666; border-color: #d0ccc4; background: #f4f3f0; }
+  .b-bad { color: var(--bad); border-color: #e0a8a8; background: #fbeeee; }
+  .b-neu { color: #333; border-color: #c9c5bd; background: #fff; }
+
+  .figure { border-radius: 2mm; overflow: hidden; margin: 3mm 0 5mm; height: 55mm; background: url("vehicle-shipping.jpg") center/cover; position: relative; break-inside: avoid; }
+  .figure span { position: absolute; left: 4mm; bottom: 3mm; color: #fff; font-size: 8.5pt; background: rgba(0,0,0,.55); padding: 1mm 2.5mm; border-radius: 1mm; }
+
+  .keep { break-inside: avoid; }
+  .pb { break-before: page; }
+  .sig { margin-top: 10mm; padding-top: 4mm; border-top: 1px solid var(--line); color: var(--muted); font-size: 9pt; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════ COVER ═══════════════════════ -->
+<section class="cover">
+  <div class="cover-img"></div>
+  <div class="cover-shade"></div>
+  <div class="cover-top"><span>EGO-Lines Automotive</span><span>Client Handbook</span></div>
+  <div class="cover-inner">
+    <div class="eyebrow">Owner &amp; Administrator Guide</div>
+    <h1>Your Website and<br>Administration Dashboard</h1>
+    <div class="rule"></div>
+    <p>A complete description of how the EGO-Lines Automotive platform works: what your customers see, what every screen of the dashboard does, and how a sale moves from first enquiry to handover.</p>
+    <p>Written for the owner and the people who will run the business day to day. No technical knowledge needed.</p>
+    <div class="meta">
+      <div>Edition<b>1.0 · September 2026</b></div>
+      <div>Covers<b>Public website · Admin dashboard</b></div>
+      <div>Market<b>South Sudan</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ CONTENTS ═══════════════════════ -->
+<section>
+  <h1 class="part">Contents</h1>
+  <p class="muted" style="margin-bottom:6mm">The guide has four parts. Part A describes the website your customers use. Part B goes through the administration dashboard one screen at a time. Part C walks through complete sales from start to finish. Part D is a reference section: status tables, rules the system enforces, and answers to common questions.</p>
+  <div class="toc">
+    <div class="grp"><b>Before you begin</b>
+      <a href="#s1">1. About this guide</a>
+      <a href="#s2">2. The platform at a glance</a>
+      <a href="#s3">3. Five ideas that explain everything</a>
+    </div>
+    <div class="grp"><b>Part A — The public website</b>
+      <a href="#s4">4. Navigation, header and footer</a>
+      <a href="#s5">5. Home page</a>
+      <a href="#s6">6. Cars catalogue</a>
+      <a href="#s7">7. Individual vehicle page</a>
+      <a href="#s8">8. Spare parts catalogue and parts list</a>
+      <a href="#s9">9. Individual spare-part page</a>
+      <a href="#s10">10. Get a Quote and other enquiry forms</a>
+      <a href="#s11">11. How It Works</a>
+      <a href="#s12">12. Track My Order</a>
+      <a href="#s13">13. The customer's quotation page</a>
+      <a href="#s14">14. About Us, Contact and legal pages</a>
+      <a href="#s15">15. WhatsApp across the site</a>
+      <a href="#s16">16. Emails your customers receive</a>
+      <a href="#s17">17. Search engines, speed and phones</a>
+    </div>
+    <div class="grp"><b>Part B — The admin dashboard</b>
+      <a href="#s18">18. Signing in and keeping the account safe</a>
+      <a href="#s19">19. Finding your way around</a>
+      <a href="#s20">20. The Dashboard home screen</a>
+      <a href="#s21">21. Vehicles</a>
+      <a href="#s22">22. Spare parts</a>
+      <a href="#s23">23. Quotes</a>
+      <a href="#s24">24. Orders, payments and tracking</a>
+      <a href="#s25">25. Customers</a>
+      <a href="#s26">26. Settings</a>
+    </div>
+    <div class="grp"><b>Part C — Complete walkthroughs</b>
+      <a href="#s27">27. Selling a vehicle, start to finish</a>
+      <a href="#s28">28. Selling spare parts, start to finish</a>
+      <a href="#s29">29. A suggested daily routine</a>
+    </div>
+    <div class="grp"><b>Part D — Reference</b>
+      <a href="#s30">30. Status glossary</a>
+      <a href="#s31">31. Reference numbers</a>
+      <a href="#s32">32. Rules the system enforces</a>
+      <a href="#s33">33. Questions and troubleshooting</a>
+      <a href="#s34">34. What your developer looks after</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ INTRO ═══════════════════════ -->
+<section class="pb">
+  <h2 id="s1"><span class="n">1</span>About this guide</h2>
+  <p class="lead">EGO-Lines Automotive imports quality vehicles from Japan, South Korea and China and delivers them to customers in South Sudan, with spare parts sold alongside. The website is the shop window. The administration dashboard is where your team runs the business: listing stock, answering enquiries, issuing quotations, recording payments and updating each order's journey.</p>
+  <p>Everything customers see comes from the dashboard. <strong>No developer is needed to add a car, change a price, update a tracking status or edit your contact details.</strong> What you save in the dashboard appears on the website straight away.</p>
+  <div class="callout info"><span class="t">How to read the instructions</span>
+    <p>Button and menu names appear in bold between angle marks, for example <span class="ui">Publish</span>. Menu routes are written like <span class="path">Settings → Notifications</span>. Example reference numbers such as <span class="mono">CLM-2026-000125</span> are illustrations, not real records.</p>
+  </div>
+  <div class="callout warn"><span class="t">The business name</span>
+    <p>The platform was built under the working name Crownline Motors and now runs as <strong>EGO-Lines Automotive</strong>. The name is not fixed in the code. It is a setting (<span class="path">Settings → Business information</span>) and changing it updates the header, footer, page titles, emails, quotations and WhatsApp messages everywhere at once.</p>
+  </div>
+
+  <h2 id="s2"><span class="n">2</span>The platform at a glance</h2>
+  <div class="grid2">
+    <div class="card"><h4>The public website</h4>
+      <ul>
+        <li>Home page presenting the business</li>
+        <li>Cars catalogue with search and filters</li>
+        <li>A detailed page for every vehicle</li>
+        <li>Spare parts catalogue with fitment information and a parts list</li>
+        <li>Get a Quote, Contact and enquiry forms</li>
+        <li>How It Works: the import journey explained</li>
+        <li>Track My Order for live order progress</li>
+        <li>A private page where customers read and accept their quotation</li>
+        <li>About Us, legal documents and payment-safety guidance</li>
+        <li>WhatsApp buttons throughout, with the message pre-written</li>
+      </ul>
+    </div>
+    <div class="card"><h4>The admin dashboard</h4>
+      <ul>
+        <li>Dashboard: today's figures and work waiting on you</li>
+        <li>Vehicles: list, photograph, publish, reserve, sell, archive</li>
+        <li>Spare parts: stock, prices, fitment, photographs</li>
+        <li>Quotes: every enquiry, itemised quotations, PDF, sending, acceptance</li>
+        <li>Orders: payment stages, recording payments, tracking updates, cancellation</li>
+        <li>Customers: everyone who has enquired, with their history and balances</li>
+        <li>Settings: business details, branding, payment schedule, tracking stages, what customers can see, notifications, SEO, legal texts, security</li>
+      </ul>
+    </div>
+  </div>
+  <p>The dashboard works on a computer, tablet or phone, and can be installed on a device as an app (see section 19).</p>
+
+  <h2 id="s3"><span class="n">3</span>Five ideas that explain everything</h2>
+  <p>A few principles run through the whole system. Once these are clear, every screen makes sense.</p>
+  <h3>1. Every sale starts as a quote</h3>
+  <p>Customers never place an order directly. Every enquiry, whether it comes from a vehicle page, the parts list, the Get a Quote form or the Contact page, arrives in the dashboard as a <strong>quote request</strong>. Your team prices it, sends a quotation, and when the customer accepts, converts it into an <strong>order</strong>. This keeps every commitment written, priced and agreed before any money changes hands.</p>
+  <div class="flow">
+    <span class="s l">Enquiry</span><span class="a">→</span>
+    <span class="s">Quotation</span><span class="a">→</span>
+    <span class="s">Accepted</span><span class="a">→</span>
+    <span class="s g">Order</span><span class="a">→</span>
+    <span class="s">Payments</span><span class="a">→</span>
+    <span class="s">Tracking</span><span class="a">→</span>
+    <span class="s g">Delivered</span>
+  </div>
+  <h3>2. Balances are calculated, never typed</h3>
+  <p>Nobody types "amount paid" or "balance" anywhere. Each payment is recorded as its own entry, and the system adds them up every time a balance is shown. A total can't drift out of step with the payments behind it.</p>
+  <h3>3. Nothing important is ever deleted</h3>
+  <p>Vehicles and parts are <strong>archived</strong>, not deleted. Payments are <strong>reversed</strong>, not erased. Wrong tracking updates are <strong>voided</strong> with a reason, not removed. Orders are <strong>cancelled</strong>, not deleted. The full history stays on record, which protects you and your customers if there is ever a dispute.</p>
+  <h3>4. Vehicles and spare parts share one system but follow different journeys</h3>
+  <p>Both use the same quotes, orders, payments and tracking. A vehicle order is paid in stages (by default 50% / 25% / 25%) and follows an import journey through Mombasa. A spare-parts order is paid in full up front and follows a shorter dispatch journey. The customer uses the same Track My Order page for both, and the system shows the right journey automatically.</p>
+  <h3>5. Everything important is recorded against a name</h3>
+  <p>Every payment, status change, tracking update, settings change and sign-in is logged with who did it and when. You can read this log under <span class="path">Settings → Admin users &amp; security → Security activity</span>.</p>
+</section>
+
+<!-- ═══════════════════════ PART A ═══════════════════════ -->
+<section class="part-page">
+  <div class="part-banner">
+    <div class="num">Part A</div>
+    <h1>The public website</h1>
+    <p>What your customers see and can do, page by page, and which dashboard setting controls each part.</p>
+  </div>
+
+  <h2 id="s4"><span class="n">4</span>Navigation, header and footer</h2>
+  <p>Every page shares the same header and footer. The main menu contains:</p>
+  <p><strong>Home · Cars · Spare Parts · How It Works · Track My Order · Get a Quote · About Us · Contact</strong></p>
+  <ul>
+    <li><strong>Header.</strong> Your logo (or the business name if no logo is uploaded), the menu, and one prominent <span class="ui">Get a Quote</span> button. The header sits over the photograph on the home page and turns solid as the visitor scrolls.</li>
+    <li><strong>On phones</strong> the menu folds into a ☰ button that opens a full-screen menu with every section and a <span class="ui">WhatsApp us</span> button.</li>
+    <li><strong>Floating WhatsApp button.</strong> A WhatsApp button stays in the corner of the screen on the public pages, so a customer can message you from anywhere.</li>
+    <li><strong>Footer.</strong> Contact details, business hours, social media links, the registered company details, links to the legal documents, and the main sections.</li>
+    <li><strong>Connection notice.</strong> If a visitor's mobile connection drops, the site tells them politely instead of failing silently.</li>
+  </ul>
+  <div class="callout"><span class="t">Controlled from the dashboard</span>
+    <p>Phone, WhatsApp, email, address, hours, social links and company details: <span class="path">Settings → Business information</span>. Logos and favicon: <span class="path">Settings → Website &amp; branding</span>. Whether the Get a Quote, WhatsApp and Call us buttons appear at all: <span class="path">Settings → Catalogue display → Website buttons</span>. A contact field left empty is hidden from the site rather than shown blank.</p>
+  </div>
+
+  <h2 id="s5"><span class="n">5</span>Home page</h2>
+  <p>The home page tells a first-time visitor what the business does and invites them in. From top to bottom:</p>
+  <ol>
+    <li><strong>Hero.</strong> A full-width photograph with the business name, the headline, a short supporting sentence, and two buttons: view the cars, and track an order.</li>
+    <li><strong>Featured vehicles.</strong> Hand-picked vehicles. A vehicle appears here when <span class="ui">Feature on the homepage</span> is ticked on its dashboard page.</li>
+    <li><strong>Brands.</strong> The makes you source.</li>
+    <li><strong>Why choose us.</strong> The trust points: quality vehicles chosen with care, inspection and verification, transparent pricing, and support from quote to handover.</li>
+    <li><strong>The journey.</strong> A short visual summary of the import process, linking to How It Works.</li>
+    <li><strong>Spare parts.</strong> An introduction to the parts catalogue and its categories.</li>
+    <li><strong>About teaser, frequently asked questions and a closing call to action.</strong> The FAQ answers the questions buyers ask most: where the vehicles come from, whether the listed price is final, how payments work, how tracking works, what to do if a car isn't listed, and whether you supply parts.</li>
+  </ol>
+
+  <h2 id="s6"><span class="n">6</span>Cars catalogue</h2>
+  <p>The <strong>Cars</strong> page lists every vehicle whose status is <span class="badge b-ok">Published</span>. Drafts, and vehicles marked reserved, sold or archived, are not shown in the catalogue.</p>
+  <h3>Searching and filtering</h3>
+  <ul>
+    <li><strong>Search box.</strong> Type a make, model or year, for example "Harrier 2021".</li>
+    <li><strong>Filters:</strong> Make, Model, Year and Body type (SUV, sedan, pickup and so on). They can be used alone or together. The drop-down lists only offer combinations that exist in your stock, so a customer can't build a search that returns nothing.</li>
+    <li>Filters are part of the page address, so a filtered search can be bookmarked or forwarded on WhatsApp and opens exactly the same results.</li>
+    <li>Large catalogues are split into pages. When nothing matches, the page says so and offers to clear the filters or request the car through Get a Quote.</li>
+  </ul>
+  <h3>Vehicle cards</h3>
+  <p>Each card shows the main photograph, make and model, year, mileage, engine, transmission, fuel type, price and an availability tag, with a link to the full details. On a computer the card lifts slightly and the photograph zooms a little when the mouse is over it. A vehicle with no price shown reads "Price on request". A vehicle with no photographs yet reads "Photographs on request".</p>
+
+  <h2 id="s7"><span class="n">7</span>Individual vehicle page</h2>
+  <p>Every vehicle has its own page, with a web address built from its make, model and year, for example <span class="mono">/cars/2021-toyota-harrier-…</span>. The page is laid out in bands:</p>
+  <ol>
+    <li><strong>Photo gallery.</strong> Large photographs, swipeable on phones, with a full-screen viewer. The main image leads.</li>
+    <li><strong>Summary.</strong> What the car is, its price, availability, and the two actions: <span class="ui">Request this vehicle</span> (opens the quote form already linked to this car) and <span class="ui">WhatsApp about this car</span>.</li>
+    <li><strong>Specifications and Features</strong>, shown as two tabs: year, mileage, engine, transmission, fuel, drive, body type, colours, country of origin, condition and current location, plus the list of equipment.</li>
+    <li><strong>About this vehicle.</strong> Your written description.</li>
+    <li><strong>You may also like.</strong> Other vehicles from the same make.</li>
+  </ol>
+  <p>On phones, a bar with the request and WhatsApp buttons stays pinned to the bottom of the screen. Recently viewed vehicles are remembered in the visitor's own browser so they can find them again.</p>
+  <div class="callout warn"><span class="t">One price only</span>
+    <p>At the dealership's instruction, the vehicle page shows <strong>only the vehicle price</strong>. It does not add shipping or clearing to show an "estimated delivered price", because those costs change with freight rates, the port and the destination. The page states plainly that the full delivered cost is confirmed on the quotation. The shipping, clearing and other-charges estimate fields on the vehicle form are kept for your internal reference and are not shown to customers.</p>
+  </div>
+
+  <h2 id="s8"><span class="n">8</span>Spare parts catalogue and parts list</h2>
+  <p>The <strong>Spare Parts</strong> page lists every published part.</p>
+  <ul>
+    <li><strong>Category rail.</strong> Chips across the top: Engine, Transmission, Brakes, Suspension, Cooling, Electrical, Filters, Lighting, Body, Interior, Wheels &amp; Tyres, Accessories and Others. "All" is selected by default.</li>
+    <li><strong>Search.</strong> One box that matches the part name, the manufacturer's part number and your own reference at once. A customer holding an old part can type what is stamped on it.</li>
+    <li><strong>Part cards</strong> show the photograph, name, part number, which vehicles it fits, price (or "Price on enquiry") and an availability tag such as <span class="badge b-ok">In stock</span>, <span class="badge b-warn">Low stock</span> or <span class="badge b-neu">Available to order</span>.</li>
+    <li><strong>Quick view</strong> opens a part's key details without leaving the list.</li>
+    <li><strong>Recently viewed</strong> keeps a list of parts the visitor has looked at, on their own device.</li>
+  </ul>
+  <h3>The parts list (basket)</h3>
+  <p>Customers can add parts, in the quantities they want, to <strong>Your parts list</strong>. The list shows an estimated subtotal for fixed-price parts and notes any parts priced on enquiry. Its single action is to <strong>request a quote for the whole list</strong>.</p>
+  <div class="callout info"><span class="t">Why the parts list does not take payment</span>
+    <p>The parts list is a shortlist kept in the customer's own browser. It does not reserve stock or fix a price, and nothing is charged. When sent, it becomes one quote request in your dashboard with every part already itemised. The server re-reads every price from your catalogue, so a customer can't change a price by tampering with their browser. Stock is reserved only when you convert the accepted quote into an order.</p>
+  </div>
+
+  <h2 id="s9"><span class="n">9</span>Individual spare-part page</h2>
+  <p>Each part has its own page with a gallery, the part name, brand, condition, manufacturer's part number, price, availability (and quantity in stock where you choose to show it), a <strong>Fits these vehicles</strong> list, the description, a quantity selector with <span class="ui">Add to cart</span>, which adds it to the parts list, and a WhatsApp button that pre-writes a message naming the part and its reference. Related parts are suggested at the bottom.</p>
+  <p>Each part page also carries a short section on <strong>how a spare part reaches the customer</strong>: by default four steps, from enquiry to delivery in South Sudan. You can edit or remove these steps under <span class="path">Settings → Orders &amp; tracking</span>.</p>
+
+  <h2 id="s10"><span class="n">10</span>Get a Quote and other enquiry forms</h2>
+  <p>Customers reach you through several forms. All of them create a <strong>quote request</strong> in the dashboard, and the dashboard records where each one came from (vehicle page, cars catalogue, parts list, parts catalogue, Get a Quote page or Contact page).</p>
+  <table>
+    <thead><tr><th style="width:30%">Where</th><th>What the customer provides</th></tr></thead>
+    <tbody>
+      <tr><td>Get a Quote page — vehicle</td><td>Full name, phone, WhatsApp number, email, city or town, make, model, preferred year, maximum budget (USD), where to source from (Japan, Korea, China or either), fuel, transmission, and additional requirements.</td></tr>
+      <tr><td>Get a Quote page — spare part</td><td>Contact details, the part name and number, and the make, model and year of the car it is for.</td></tr>
+      <tr><td>Request this vehicle</td><td>Contact details and an optional message. The vehicle is attached automatically.</td></tr>
+      <tr><td>Parts list</td><td>Contact details and an optional note. Every part and quantity on the list is attached as a quotation line.</td></tr>
+      <tr><td>Contact page form</td><td>Contact details and a free-text message: a question, a vehicle, a part, or help with an order.</td></tr>
+    </tbody>
+  </table>
+  <p>After sending, the customer sees a confirmation and, if automatic emails are on, receives an email saying their request arrived. Your team is alerted at the same time (see section 26, Notifications). The forms remember a returning visitor's contact details on their own device to save retyping. They also reject obviously invalid entries such as malformed phone numbers or emails, on the page and again on the server.</p>
+
+  <h2 id="s11"><span class="n">11</span>How It Works</h2>
+  <p>A visual timeline explaining the whole vehicle import process, designed to build trust with customers sending significant sums from abroad. The main steps are:</p>
+  <div class="flow">
+    <span class="s">Choose &amp; request a quote</span><span class="a">→</span>
+    <span class="s">Reserve</span><span class="a">→</span>
+    <span class="s">Procure &amp; inspect</span><span class="a">→</span>
+    <span class="s">Export</span><span class="a">→</span>
+    <span class="s">Ship to Mombasa</span><span class="a">→</span>
+    <span class="s">Clear &amp; transport</span><span class="a">→</span>
+    <span class="s g">Delivery or collection</span>
+  </div>
+  <p>The page also explains the payment stages and the separate, shorter journey for spare parts.</p>
+
+  <div class="figure"><span>Mombasa is the port of entry for every vehicle before it travels overland to South Sudan.</span></div>
+
+  <h2 id="s12"><span class="n">12</span>Track My Order</h2>
+  <p>The customer enters their <strong>tracking number</strong> (for example <span class="mono">CLM-2026-000125</span>) and presses <span class="ui">Track order</span>. They can also enter their order number. The system works out from the number whether it is a vehicle or a parts shipment and shows the right journey.</p>
+  <p>The result answers the three questions a customer asks, in order:</p>
+  <ol>
+    <li><strong>Where is it now?</strong> The current stage and the latest location you recorded.</li>
+    <li><strong>When will it reach me?</strong> The expected delivery window you set on the order ("expected to reach you between 17 and 30 October"), clearly labelled as expected.</li>
+    <li><strong>What happens next?</strong> The journey drawn as a timeline, with dates only where a stage has actually been recorded.</li>
+  </ol>
+  <p>The result shows the stage names and descriptions you configured in Settings, plus a WhatsApp button that pre-writes a support message quoting the tracking number.</p>
+  <div class="callout info"><span class="t">Privacy</span>
+    <p>The tracking page shows the vehicle or parts and the journey. It never shows the customer's name, phone number, address or payment details. If someone enters an order number before tracking has started, or a number that doesn't exist, they get the same neutral "tracking hasn't started yet" answer, so nobody can use the page to find out which orders exist.</p>
+  </div>
+
+  <h2 id="s13"><span class="n">13</span>The customer's quotation page</h2>
+  <p>When you send a quotation (section 23), the customer receives a private link. It opens their quotation as a PDF with an <span class="ui">Accept quotation</span> button and a box for an optional note (for example, a preferred payment method or a delivery question).</p>
+  <ul>
+    <li>Accepting notifies your team immediately (email, dashboard alert and phone notification, as configured) and emails the customer a confirmation.</li>
+    <li>The page clearly tells the customer if the quotation has already been accepted, has expired, is no longer open, or has already become an order.</li>
+    <li>Accepting commits nothing yet. Your team still reviews it and converts it into an order.</li>
+    <li>You can revoke a link at any time from the quote's page. Sending the quotation again creates a new link.</li>
+  </ul>
+
+  <h2 id="s14"><span class="n">14</span>About Us, Contact and legal pages</h2>
+  <ul>
+    <li><strong>About Us.</strong> The company story, mission, vision, values, key facts and sourcing markets. This text is placeholder content, written to be replaced with your real story. Ask your developer to change it.</li>
+    <li><strong>Contact.</strong> Phone (tap-to-call on phones), WhatsApp, email, address, business hours, social links and the contact form. All of it comes from <span class="path">Settings → Business information</span>.</li>
+    <li><strong>Legal documents</strong>, linked from every footer: <em>Terms of Use</em>, <em>Terms of Sale</em>, <em>Privacy Policy</em> and <em>Payment Safety</em>. The Payment Safety page tells customers how to recognise genuine payment instructions from you and avoid fraud. Every document can be edited in the dashboard (section 26).</li>
+  </ul>
+
+  <h2 id="s15"><span class="n">15</span>WhatsApp across the site</h2>
+  <p>WhatsApp buttons open a chat with your business number with a message already written for the context:</p>
+  <table class="plain">
+    <thead><tr><th style="width:26%">Where</th><th>Pre-written message</th></tr></thead>
+    <tbody>
+      <tr><td>Vehicle page</td><td>"Hello EGO-Lines Automotive, I am interested in the Toyota Harrier 2021, listing reference CLM-V-2026-000123."</td></tr>
+      <tr><td>Spare-part page</td><td>Names the part and its part number/reference.</td></tr>
+      <tr><td>Track My Order</td><td>"…I need assistance with tracking number CLM-2026-000125."</td></tr>
+      <tr><td>Everywhere else</td><td>A general greeting.</td></tr>
+    </tbody>
+  </table>
+  <p>The WhatsApp number is set once, in <span class="path">Settings → Business information</span>. It is never written into individual pages, so changing it updates every button on the site at once. If the number is left empty, WhatsApp buttons are hidden rather than shown broken.</p>
+
+  <h2 id="s16"><span class="n">16</span>Emails your customers receive</h2>
+  <p>The system sends these emails on its own, at each stage, when <span class="ui">Automatic customer emails</span> is on in <span class="path">Settings → Notifications</span>:</p>
+  <table>
+    <thead><tr><th style="width:32%">When</th><th>What the customer receives</th></tr></thead>
+    <tbody>
+      <tr><td>They send an enquiry</td><td>Confirmation that the request arrived and what happens next.</td></tr>
+      <tr><td>They accept a quotation online</td><td>Confirmation of their acceptance.</td></tr>
+      <tr><td>You convert the quote to an order</td><td>Order confirmation with the payment stages and what to pay first.</td></tr>
+      <tr><td>You record a payment</td><td>A receipt with the amount, what it paid for, the remaining balance and what is next.</td></tr>
+      <tr><td>You record a refund</td><td>Notice of the refund.</td></tr>
+      <tr><td>Tracking is activated</td><td>Their tracking number and how to use Track My Order.</td></tr>
+      <tr><td>You post a tracking update</td><td>The new status, plus any payment that has now become due (for example the Mombasa payment). No email is sent for a backdated update to an earlier step.</td></tr>
+    </tbody>
+  </table>
+  <p>A <strong>quotation</strong> is not sent automatically. Your team decides when to send it and by which channel (section 23). Emails go only to customers who gave an email address. When a customer has none, the dashboard tells you so you can reach them on WhatsApp instead.</p>
+
+  <h2 id="s17"><span class="n">17</span>Search engines, speed and phones</h2>
+  <ul>
+    <li><strong>Search engines.</strong> Every vehicle and part page has its own title, description and structured data (the information Google uses for rich results), and a clean web address. A sitemap and robots file are generated automatically. Defaults and on/off switches are in <span class="path">Settings → SEO &amp; social</span>. The dashboard is deliberately kept out of search engines.</li>
+    <li><strong>Sharing.</strong> Links shared on WhatsApp or social media show a preview image and title.</li>
+    <li><strong>Speed.</strong> Photographs are resized and compressed when uploaded, delivered in modern formats at the right size for each screen, and loaded only as the visitor scrolls to them. The site is built for slower mobile connections.</li>
+    <li><strong>Phones.</strong> Every page is designed for phones first: large photographs, a thumb-friendly menu, tap-to-call, pinned action bars and easy filters.</li>
+  </ul>
+</section>
+
+<!-- ═══════════════════════ PART B ═══════════════════════ -->
+<section class="part-page">
+  <div class="part-banner">
+    <div class="num">Part B</div>
+    <h1>The admin dashboard</h1>
+    <p>Every screen of the dashboard, what each control does, and what happens on the website when you use it.</p>
+  </div>
+
+  <h2 id="s18"><span class="n">18</span>Signing in and keeping the account safe</h2>
+  <h3>Where the dashboard is</h3>
+  <p>The dashboard is not at the usual <span class="mono">/admin</span> address, because automated attackers probe that address on every website. Your dashboard lives at:</p>
+  <p style="text-align:center; font-size:11pt; margin: 3mm 0 4mm"><span class="mono" style="font-size:10.5pt">https://&lt;your-domain&gt;/Ricky@2000</span></p>
+  <div class="callout warn"><span class="t">Keep this address private</span>
+    <p>Share it only with people who run the business. The unusual address cuts down automated traffic, but it isn't what protects the dashboard. Your password, the optional authenticator code, and a permission check on every page and every action do that. The dashboard is also hidden from search engines.</p>
+  </div>
+  <h3>Administrator accounts</h3>
+  <p>There is no public sign-up page. New administrators are invited by your developer. The invited person receives an email, follows the link and chooses their own password, so no password is ever set by someone else or sent in a message. Administrators are <strong>deactivated, never deleted</strong>, so the payments and updates they recorded keep their author.</p>
+  <h3>Signing in</h3>
+  <ol class="steps">
+    <li>Open the dashboard address and enter your email and password.</li>
+    <li>If two-factor authentication is on for your account, enter the six-digit code from your authenticator app.</li>
+    <li>You arrive on the Dashboard home screen.</li>
+  </ol>
+  <h3>Forgotten password</h3>
+  <p>Choose <span class="ui">Forgot password</span> on the sign-in page. A reset link is emailed to you, if <span class="ui">Allow password recovery</span> is on (Settings → Admin users &amp; security). The link works once and expires. If email is unavailable, your developer can issue a one-time reset link.</p>
+  <h3>Built-in protections</h3>
+  <table class="plain">
+    <thead><tr><th style="width:34%">Protection</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Attempt limits</strong></td><td>After 7 failed sign-ins within 15 minutes, further attempts are blocked for a while ("Too many attempts, try again in 15 min"). Authenticator codes and password resets have their own limits. You get a phone alert if sign-in is blocked on your account.</td></tr>
+      <tr><td><strong>Two-factor authentication (2FA)</strong></td><td>A six-digit code from an app such as Google Authenticator or Microsoft Authenticator, asked for at each sign-in, so a stolen password alone is not enough. Can be made compulsory for everyone.</td></tr>
+      <tr><td><strong>Session timeout</strong></td><td>A sign-in lasts a set number of hours (24 by default, adjustable from 1 to 720) before the password is asked again.</td></tr>
+      <tr><td><strong>Device management</strong></td><td>See every device signed in to your account and sign any of them out remotely.</td></tr>
+      <tr><td><strong>New-device alerts</strong></td><td>A push alert when your account signs in on a new device.</td></tr>
+      <tr><td><strong>Activity log</strong></td><td>Every sign-in, failed attempt and administrative action is recorded.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><span class="t">Recommended</span>
+    <p>Turn on two-factor authentication for your own account first, then switch on <span class="ui">Require 2FA</span> so every administrator must use it. The system won't let you require 2FA before you've set it up yourself, so you can't lock yourself out.</p>
+  </div>
+
+  <h2 id="s19"><span class="n">19</span>Finding your way around</h2>
+  <h3>Layout</h3>
+  <ul>
+    <li><strong>Left sidebar</strong> (always dark): Dashboard; <em>Inventory</em>: Vehicles, Spare parts; <em>Sales</em>: Quotes, Orders, Customers; and Settings. The current section is marked with a gold bar. On phones the sidebar opens from a ☰ button.</li>
+    <li><strong>Top bar:</strong> page breadcrumbs and your profile menu, where you can switch between the <strong>light and dark theme</strong>, open your account settings and sign out.</li>
+    <li>There is <strong>no separate Payments or Tracking menu</strong>. Payments and tracking always belong to one order, so you record them on that order's own page, next to the customer, the items and the balance.</li>
+  </ul>
+  <h3>Lists</h3>
+  <p>Every list (vehicles, parts, quotes, orders, customers) has a search box, status filters where relevant, and page controls. Clicking a row opens its full page.</p>
+  <h3>Install the dashboard as an app</h3>
+  <p>The dashboard can be installed on a phone or computer and opened from its own icon, full screen, like an app. Look for <span class="ui">Install the dashboard</span>, or on iPhone use <em>Share → Add to Home Screen</em>. This is optional, and everything also works in a normal browser.</p>
+  <h3>Live alerts</h3>
+  <p>While the dashboard is open, it checks for activity every few seconds. A banner appears when new quote requests arrive, and a card appears when a customer accepts a quotation online. With <strong>push notifications</strong> switched on for a device, the same alerts reach your phone even when the dashboard is closed (section 26).</p>
+
+  <h2 id="s20"><span class="n">20</span>The Dashboard home screen</h2>
+  <p>The first screen after signing in greets you by name with today's date and shows where the business stands:</p>
+  <ul>
+    <li><strong>Waiting banner.</strong> When new quote requests are waiting for a reply, a gold banner says how many and links straight to them. "The sooner a customer hears back, the likelier the sale."</li>
+    <li><strong>At a glance.</strong> Five live figures, each clickable: <em>New quotes</em> (with how many are in progress), <em>Orders</em> (all time), <em>Vehicles on site</em> (with reserved and draft counts), <em>Parts on site</em> (with drafts), and <em>Customers</em> on file.</li>
+    <li><strong>Recent orders.</strong> The latest orders with customer, order number, status, total and what is still owed ("Paid" once settled).</li>
+    <li><strong>Waiting for a reply.</strong> New enquiries nobody has picked up, with how long ago they arrived.</li>
+    <li><strong>Shortcuts.</strong> List a vehicle, add a spare part, business settings, and view the website.</li>
+    <li>Buttons at the top: <span class="ui">Add vehicle</span> and <span class="ui">Review quotes</span>.</li>
+  </ul>
+  <p>Every figure is an exact count from the database, never an estimate.</p>
+</section>
+
+<section class="pb">
+  <h2 id="s21"><span class="n">21</span>Vehicles</h2>
+  <p>The <strong>Vehicle inventory</strong> lists every vehicle: drafts being prepared, cars on the website, and those reserved, sold or archived. Search by make, model or reference number, and filter by status.</p>
+
+  <h3>Adding a vehicle</h3>
+  <ol class="steps">
+    <li>Click <span class="ui">Add vehicle</span>.</li>
+    <li>Fill in the details (table below) and choose the photographs.</li>
+    <li>Save. The vehicle is created as a <span class="badge b-neu">Draft</span>, visible only in the dashboard, and receives its reference number (for example <span class="mono">CLM-V-2026-000123</span>) automatically.</li>
+    <li>Review it, then click <span class="ui">Publish</span>. It appears on the website immediately.</li>
+  </ol>
+
+  <h3>The vehicle form</h3>
+  <table>
+    <thead><tr><th style="width:24%">Section</th><th>Fields and notes</th></tr></thead>
+    <tbody>
+      <tr><td>Identity</td><td>Make, model, year, condition (new/used), country of origin (Japan, Korea, China). This is what appears on the card and in search.</td></tr>
+      <tr><td>Pricing</td><td><strong>Price (USD)</strong>, the asking price shown on the website. Leave it empty to show "Price on request". Shipping estimate, clearing estimate and other charges are internal reference figures, <em>not shown to customers</em>.</td></tr>
+      <tr><td>Specification</td><td>Mileage (km), engine size (e.g. 2.0L), fuel type (petrol, diesel, hybrid, electric, LPG), transmission (automatic, manual, CVT), drive type (2WD front/rear, AWD, 4WD), body type, current location (e.g. "Yokohama, Japan"), exterior and interior colour.</td></tr>
+      <tr><td>Features</td><td>One feature per line (Sunroof, Leather seats, Reverse camera…). Each line becomes an item in the listing's feature list.</td></tr>
+      <tr><td>Description</td><td>Condition and history in plain words, including any damage shown in the photographs.</td></tr>
+      <tr><td>Feature on the homepage</td><td>Tick to show this vehicle in the home page's Featured vehicles section.</td></tr>
+      <tr><td>Customer visibility</td><td>Hide individual facts for this vehicle only (explained below).</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Photographs</h3>
+  <ul>
+    <li>Choose <strong>the main image</strong> first. It appears on the vehicle's card and leads its gallery. Then add supporting images: front, rear, sides, interior, dashboard, engine, wheels, any damage, and the auction sheet where applicable.</li>
+    <li>Formats: JPEG, PNG, WebP or AVIF. Up to 8&nbsp;MB per photo, 12 photos per upload, 40 per vehicle.</li>
+    <li>Photos are automatically resized (longest edge 1920&nbsp;px) and compressed before upload, so large camera files upload quickly and pages stay fast.</li>
+    <li>On an existing vehicle, changes to photographs take effect straight away: add more, choose a different main image, reorder, or add a short description to a photo.</li>
+    <li><strong>Removing a photo</strong> takes it off the website, and the next photo becomes the main image if needed. The original file is kept on record, not destroyed.</li>
+  </ul>
+  <div class="callout"><span class="t">Photography standard</span>
+    <p>Use landscape photographs of consistent quality, ideally in the same setting. The website shows photos in a fixed wide frame, so landscape images look best. The dashboard warns you before publishing a vehicle with no photographs.</p>
+  </div>
+
+  <h3>Vehicle status</h3>
+  <p>A vehicle's status decides whether and how it appears on the website. Change it with the buttons on the vehicle's page. Only sensible moves are offered:</p>
+  <table>
+    <thead><tr><th style="width:18%">Status</th><th style="width:34%">On the website</th><th>Can move to</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge b-neu">Draft</span></td><td>Not visible. Being prepared.</td><td>Publish, Archive</td></tr>
+      <tr><td><span class="badge b-ok">Published</span></td><td>Live and available.</td><td>Mark reserved, Mark sold, Archive</td></tr>
+      <tr><td><span class="badge b-warn">Reserved</span></td><td>Taken off the catalogue.</td><td>Publish (back on sale), Mark sold, Archive</td></tr>
+      <tr><td><span class="badge b-neu">Sold</span></td><td>Taken off the catalogue.</td><td>Archive</td></tr>
+      <tr><td><span class="badge b-mut">Archived</span></td><td>Removed from the website. History kept.</td><td>Return to draft</td></tr>
+    </tbody>
+  </table>
+  <div class="callout info"><span class="t">Reserved and Sold are your decision</span>
+    <p>Because the business sources vehicles to order, placing an order does <em>not</em> automatically mark a listing reserved or sold. Two customers ordering the same model is normal. Use <span class="ui">Mark reserved</span> and <span class="ui">Mark sold</span> when you have committed or sold a specific physical car. Vehicles are never deleted, only archived, so past orders always keep their vehicle.</p>
+  </div>
+
+  <h3>Customer visibility</h3>
+  <p>Each vehicle has a <strong>Customer visibility</strong> section where you can hide individual facts for that vehicle only: price, year, mileage, engine, transmission, fuel type, drive type, colours, country of origin, current location, condition, the availability tag, features or description. A hidden fact disappears from the card, the page, search filters, search-engine data and WhatsApp messages. A hidden price reads "Price on request". To hide a fact on <em>every</em> vehicle, use <span class="path">Settings → Catalogue display</span> instead.</p>
+</section>
+
+<section class="pb">
+  <h2 id="s22"><span class="n">22</span>Spare parts</h2>
+  <p>The spare-parts section works like vehicles, adjusted for a product sold in quantities. The list can be searched by name, part number or reference and filtered by status.</p>
+  <h3>The spare-part form</h3>
+  <table>
+    <thead><tr><th style="width:26%">Field</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Part name</td><td>e.g. "Toyota Harrier front brake pads".</td></tr>
+      <tr><td>Category</td><td>One of the categories listed in section 8.</td></tr>
+      <tr><td>Manufacturer part number</td><td>The OEM number from the old part or a parts diagram (e.g. 04465-33471). Customers can search by it. It may repeat across listings, for example a genuine and a refurbished version.</td></tr>
+      <tr><td>Brand</td><td>"Genuine Toyota", "Denso" and so on.</td></tr>
+      <tr><td>Price (USD)</td><td>Enter a price for a <strong>fixed-price</strong> part. Leave it empty for <strong>Price on enquiry</strong>: customers can add the part to their list and ask for a quote, and you price it on the quotation.</td></tr>
+      <tr><td>Availability</td><td>The tag customers see: In stock, Low stock, Ready to ship, Available to order, Out of stock, Discontinued. You choose it; it is not calculated from the stock count.</td></tr>
+      <tr><td>Condition</td><td>New, Used or Refurbished.</td></tr>
+      <tr><td>Country of origin</td><td>Where the part comes from.</td></tr>
+      <tr><td>Stock quantity</td><td>How many you hold. Converting an order <em>reserves</em> stock (subtracts it) and cancelling returns it. The system can't oversell: if two orders compete for the last unit, only one succeeds.</td></tr>
+      <tr><td>Description</td><td>Everything else a buyer should know.</td></tr>
+      <tr><td>Supplier, Sourcing notes</td><td><strong>Internal only, never shown on the website.</strong> Landed cost, lead time, contact person.</td></tr>
+      <tr><td>Feature on the homepage</td><td>Highlights the part.</td></tr>
+      <tr><td>Customer visibility</td><td>Hide price, availability, stock quantity, part number, brand, category, compatibility or description for this part only.</td></tr>
+    </tbody>
+  </table>
+  <h3>Fits these vehicles (compatibility)</h3>
+  <p>Each part can carry any number of fitment rules. A rule has a make, model, year range, engine and an optional note (e.g. "Front axle only"). <strong>An empty field widens the rule:</strong> no model means every model of that make, no years means any year, no engine means any engine. "Toyota, all models, 2015 onwards" is a single rule.</p>
+  <p>Fitment describes cars in the world, not your stock, so a customer who already owns a Harrier finds the part even when no Harrier is for sale. Matching ignores capital letters but is otherwise exact, so "Land Cruiser" and "Landcruiser" count as different. Keep spellings consistent with your vehicle listings.</p>
+  <h3>Part status</h3>
+  <p><span class="badge b-neu">Draft</span> → <span class="badge b-ok">Published</span> → <span class="badge b-mut">Archived</span>. A published part can go back to draft (unpublish) and an archived part can be returned to draft. Parts are never deleted once ordered, and they have no reserved/sold status because selling one unit changes the stock count, not the listing.</p>
+  <h3>Categories</h3>
+  <p>Thirteen categories are installed: Engine, Transmission, Brakes, Suspension, Cooling, Electrical, Filters, Lighting, Body, Interior, Wheels &amp; Tyres, Accessories and Others. They live in the database, so new categories can be added without rebuilding the site. Ask your developer if you need one.</p>
+</section>
+
+<section class="pb">
+  <h2 id="s23"><span class="n">23</span>Quotes</h2>
+  <p>This is where enquiries become sales. Every enquiry from every form lands here with a quote number such as <span class="mono">CLM-Q-2026-000045</span>.</p>
+  <h3>The quotes list</h3>
+  <p>Search by quote number, name, phone or email. Filter by type (vehicle or spare parts) and by status. New requests are highlighted and also counted on the Dashboard home screen.</p>
+
+  <h3>Quote statuses</h3>
+  <table>
+    <thead><tr><th style="width:18%">Status</th><th style="width:44%">Meaning</th><th>How it gets there</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge b-warn">New</span></td><td>Just arrived. Nobody has picked it up yet.</td><td>Automatic when a customer submits a form.</td></tr>
+      <tr><td><span class="badge b-neu">Contacted</span></td><td>You are talking to the customer and preparing the quotation.</td><td><span class="ui">Mark as contacted</span>.</td></tr>
+      <tr><td><span class="badge b-neu">Quote sent</span></td><td>The customer has the itemised quotation.</td><td>Automatic when you send it.</td></tr>
+      <tr><td><span class="badge b-ok">Accepted</span></td><td>The customer agreed.</td><td>Automatic if they accept online, or <span class="ui">Customer accepted</span> if they told you by phone or WhatsApp.</td></tr>
+      <tr><td><span class="badge b-ok">Won</span></td><td>It became an order. Final.</td><td>Automatic when you convert it.</td></tr>
+      <tr><td><span class="badge b-mut">Lost</span></td><td>No sale.</td><td><span class="ui">Mark as lost</span>. Can be reopened.</td></tr>
+      <tr><td><span class="badge b-mut">Expired</span></td><td>The quotation's validity passed without acceptance.</td><td><span class="ui">Mark as expired</span>. Can be reopened.</td></tr>
+    </tbody>
+  </table>
+  <p>An accepted quote can be <span class="ui">Reopened for revision</span> (back to Quote sent) if the figures must change. This is the only way to change prices a customer has already agreed to, and it is logged.</p>
+
+  <h3>The quote page, section by section</h3>
+  <div class="grid2">
+    <div class="card"><h4>Left: the working area</h4>
+      <ul>
+        <li><strong>What they're looking for.</strong> The customer's request: make, model, year, budget, source country, or part name and number, plus their notes.</li>
+        <li><strong>Line items.</strong> Each line becomes a row on the quotation: item, optional listing <em>reference</em>, quantity and unit price. Add as many lines as needed with <span class="ui">Add line</span>. Enquiries from a vehicle page or the parts list arrive with their lines already filled in.</li>
+        <li><strong>Costs and validity.</strong> Shipping, clearing, import duty, one custom "other cost" with its own label (e.g. registration fee), an optional discount (fixed amount or percentage, with a label), and the date the quotation is valid until. Leave a cost empty if it isn't part of this quotation.</li>
+        <li><strong>For the customer.</strong> Payment instructions (bank name, account, SWIFT, mobile money…) and terms, printed on the quotation.</li>
+        <li><strong>Internal notes.</strong> Call notes and sourcing details. Only your team sees these; they are never sent.</li>
+      </ul>
+    </div>
+    <div class="card"><h4>Right: reference cards</h4>
+      <ul>
+        <li><strong>Quote summary.</strong> Live totals: items, accessories, additional costs, discount, grand total. It updates as you type.</li>
+        <li><strong>Issues panel.</strong> What still stops the quote from being sent or converted, e.g. unsaved changes, no items, or no email or WhatsApp on file. Shows "Ready to send" when clear.</li>
+        <li><strong>Customer card.</strong> Name, phone, WhatsApp, email, city.</li>
+        <li><strong>Status control.</strong> The status moves available now.</li>
+        <li><strong>About this vehicle / part.</strong> A link to the listing the enquiry came from.</li>
+        <li><strong>Customer PDF link.</strong> The live link sent to the customer, with <span class="ui">Revoke</span>.</li>
+        <li><strong>Activity.</strong> When it arrived, when and how it was sent, and the resulting order.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout warn"><span class="t">Link each item line to a listing before converting</span>
+    <p>The <em>Reference</em> column links a line to one of your listings: enter its reference (<span class="mono">CLM-V-…</span> for a vehicle, <span class="mono">CLM-SP-…</span> for a part). An unknown reference is refused when you save. Lines can be quoted without a reference, which suits a car you are still sourcing. But <strong>every item line must be linked before the quote can become an order</strong>, because an order must name exactly what was sold. For a sourced car, create its listing (a draft is enough), then add the reference. A quotation can include both vehicles and parts. An order can't: a customer buying both gets two orders, because the two follow different payment rules.</p>
+  </div>
+  <p>Save with <span class="ui">Save details</span>. If a colleague saved the same quote while you were editing, you are warned and asked to reload rather than overwriting their work.</p>
+
+  <h3>Previewing and sending the quotation</h3>
+  <ol class="steps">
+    <li>Click <span class="ui">Generate PDF</span> to see exactly what the customer receives: your branding, the itemised lines, costs, discount, total, validity, payment instructions and terms. You can download it.</li>
+    <li>Click <span class="ui">Send</span>. The dialog shows the customer summary for confirmation. Choose <strong>WhatsApp</strong>, <strong>Email</strong> or both, edit the opening note if you want, and keep <span class="ui">Attach PDF quotation and "Accept quotation" link</span> ticked.</li>
+    <li><strong>Email</strong> is sent by the system, with the PDF attached and the acceptance link. <strong>WhatsApp</strong> opens a chat with the message and secure link ready. Press <span class="ui">Open in WhatsApp</span> and send it from your phone or WhatsApp Web. (WhatsApp does not allow websites to attach files automatically, so the customer receives a link to the PDF instead.)</li>
+    <li>The quote moves to <span class="badge b-neu">Quote sent</span>. If you change it later, the button reads <span class="ui">Resend</span>.</li>
+  </ol>
+
+  <h3>When the customer accepts</h3>
+  <p>If the customer presses <span class="ui">Accept quotation</span> on their link, your team is alerted and the quote page shows a green banner, "The customer accepted this quotation online", with the time, the total accepted and any note they left. If they accept by phone or WhatsApp instead, use <span class="ui">Customer accepted</span> in the status control.</p>
+
+  <h3>Converting to an order</h3>
+  <ol class="steps">
+    <li>Click <span class="ui">Convert to order</span>.</li>
+    <li>Tick the confirmation that the customer has accepted this quotation and payment can proceed. This safeguard is there because converting reserves real stock.</li>
+    <li>Confirm. In one step, the system creates the order (<span class="mono">CLM-O-2026-000012</span>), fixes the agreed prices, reserves spare-part stock, sets up the payment stages, marks the quote <span class="badge b-ok">Won</span>, and emails the customer their order confirmation with what to pay first.</li>
+  </ol>
+  <p>If a linked part no longer has enough stock, or a line isn't linked to a listing, conversion stops and tells you exactly which line to fix. Nothing is half-created.</p>
+</section>
+
+<section class="pb">
+  <h2 id="s24"><span class="n">24</span>Orders, payments and tracking</h2>
+  <p>The <strong>Orders</strong> list shows every order created from an accepted quotation: customer, order number, type, status, total, and what is still owed. Open an order to work on it. Its page has four parts: <strong>Items</strong>, <strong>Payments</strong>, <strong>Tracking</strong> and <strong>Customer</strong>.</p>
+
+  <h3>Items</h3>
+  <p>What was sold and the costs agreed on the quotation: the lines, shipping, clearing, import duty, accessories and extras, discount and total. These are <strong>fixed at the moment of conversion</strong>. Later changes to a vehicle's listing price never change what a customer already agreed to.</p>
+
+  <h3>The payment schedule</h3>
+  <p><strong>Vehicle orders</strong> are paid in three stages. The default split is set in <span class="path">Settings → Commerce &amp; payments</span> and copied into each order when it is created:</p>
+  <table>
+    <thead><tr><th style="width:22%">Stage</th><th style="width:12%">Default</th><th>When it becomes due</th></tr></thead>
+    <tbody>
+      <tr><td>Initial payment (deposit)</td><td>50%</td><td>As soon as the order is confirmed. Procurement and shipment proceed once it is received.</td></tr>
+      <tr><td>Mombasa payment</td><td>25%</td><td>When you record that the vehicle has <strong>Arrived at Mombasa</strong> (or any later stage).</td></tr>
+      <tr><td>Final payment</td><td>25%</td><td>When you record <strong>Ready for collection</strong>. It must be paid in full before the vehicle can be marked <strong>Delivered</strong>.</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Spare-parts orders</strong> have one stage: 100%, paid before the parts are packed.</p>
+  <p>The order page shows, for each stage, the amount due, the amount paid, what remains and whether it is <span class="badge b-mut">Pending</span>, <span class="badge b-warn">Due</span>, <span class="badge b-warn">Partially paid</span> or <span class="badge b-ok">Paid</span>, along with the order's total paid, balance, and share of the total paid.</p>
+  <div class="callout info"><span class="t">Worked example: a $22,000 vehicle at 50/25/25</span>
+    <p>Initial $11,000 due at confirmation · Mombasa $5,500 due on arrival at Mombasa · Final $5,500 due when ready for collection. If the customer pays $6,000 and later $5,000 toward the initial stage, it shows partially paid after the first payment and paid after the second. The Mombasa stage stays pending until you post the Mombasa update.</p>
+  </div>
+
+  <h3>Recording a payment</h3>
+  <p>Payments are made by bank transfer, mobile money or cash. When the money has arrived in your account:</p>
+  <ol class="steps">
+    <li>In <span class="ui">Record a payment</span>, choose which stage it pays (the stage currently due is pre-selected, with its outstanding amount pre-filled).</li>
+    <li>Enter the amount received, method, date received, the transaction reference and any internal notes.</li>
+    <li>Save. The payment is recorded as <span class="badge b-ok">Confirmed</span> in your name. Balances, stage status and order status update immediately, and the customer is emailed a receipt.</li>
+  </ol>
+  <div class="callout warn"><span class="t">Only record money you have actually received</span>
+    <p>Recording a payment is your confirmation that the money has arrived. Check your bank or mobile-money statement first. The system won't accept more than a stage's outstanding balance. Record any excess against the next stage.</p>
+  </div>
+  <h3>Reversing a payment</h3>
+  <p>Payments are never deleted. If a payment was entered by mistake or later refunded, click <span class="ui">Reverse</span> beside it, choose <strong>Recorded in error</strong> (becomes <span class="badge b-bad">Rejected</span>) or <strong>Refunded to customer</strong> (becomes <span class="badge b-neu">Refunded</span>), and give a reason. It stops counting toward the balance, stays visible in the payment history, and the reversal is logged. The customer is emailed when a refund is recorded.</p>
+
+  <h3>Tracking: activation</h3>
+  <p>Tracking starts only once the order has earned it: a vehicle order when its <strong>initial payment is fully paid</strong>, a parts order when it is <strong>paid in full</strong>.</p>
+  <ul>
+    <li><strong>Automatic.</strong> The payment that settles the initial stage activates tracking in the same step. A tracking number (<span class="mono">CLM-2026-000125</span>) is generated, and the payment receipt email includes it.</li>
+    <li><strong>By hand.</strong> If needed, <span class="ui">Activate tracking</span> appears on the order once it is eligible. Before that, the panel says "Tracking not activated" and explains why.</li>
+    <li>Once active, the panel shows the tracking number with a copy button and <span class="ui">Send on WhatsApp</span>, which opens a chat with the customer and the number already written.</li>
+  </ul>
+
+  <h3>Posting tracking updates</h3>
+  <ol class="steps">
+    <li>Under <span class="ui">Post an update</span>, choose the stage (e.g. <em>In transit</em>, <em>Arrived at Mombasa</em>).</li>
+    <li>Set the <strong>date it happened</strong>. You can backdate something that happened yesterday. The system separately records when you actually entered it.</li>
+    <li>Add the location (e.g. "Mombasa Port") and optional notes for the customer.</li>
+        <li>Save. The customer sees it on Track My Order immediately and is emailed about the new stage (a backdated update for an earlier step is recorded without an email). If the update opens a payment stage (Arrived at Mombasa, Ready for collection), that stage becomes due and the customer's email says so.</li>
+  </ol>
+  <p><strong>Vehicle journey:</strong> Vehicle purchased → Inspection completed → Export documentation → Vehicle exported → Loaded for shipping → In transit → Arrived at Mombasa → Clearing → Transport to South Sudan → Ready for collection → Delivered.</p>
+  <p><strong>Spare-parts journey:</strong> Order confirmed → Processing → Packed → Dispatched → In transit → Out for delivery → Delivered.</p>
+  <p>The shipment's current status is always the latest update <em>by the date it happened</em>, so a backdated entry never moves an order backwards.</p>
+  <h3>Correcting a mistake: voiding an update</h3>
+  <p>Click <span class="ui">Void</span> on the wrong update and give a reason (e.g. "Wrong status selected"). It disappears from the customer's timeline but stays on record, marked void with your name and reason. Then post the correct update. Everything that depended on it (current status, due payments, order status) recalculates automatically.</p>
+
+  <h3>Delivery window</h3>
+  <p>In the Tracking section, set the <strong>expected delivery date</strong>, or a range with a start and end date. The customer sees it on Track My Order as "expected to reach you between…". Update it whenever the estimate changes.</p>
+
+  <h3>Order status</h3>
+  <p>The order's overall status updates <strong>by itself</strong> from its payments and tracking. You never set it by hand, except to cancel.</p>
+  <div class="flow">
+    <span class="s l">Vehicle:</span>
+    <span class="s">Pending deposit</span><span class="a">→</span>
+    <span class="s">Deposit confirmed</span><span class="a">→</span>
+    <span class="s">Processing</span><span class="a">→</span>
+    <span class="s">Awaiting final payment</span><span class="a">→</span>
+    <span class="s g">Completed</span>
+  </div>
+  <div class="flow">
+    <span class="s l">Parts:</span>
+    <span class="s">Awaiting payment</span><span class="a">→</span>
+    <span class="s">Processing</span><span class="a">→</span>
+    <span class="s g">Completed</span>
+  </div>
+  <p>Posting <strong>Delivered</strong> completes the order. It is refused while any balance remains.</p>
+
+  <h3>Cancelling an order</h3>
+  <p>Click <span class="ui">Cancel order</span> and give a reason, which is recorded on the audit trail. Cancelling closes the order permanently, puts back on sale a vehicle it reserved, returns reserved parts to stock, and stops further payments and tracking updates. A completed (delivered) order can't be cancelled, and a cancelled order can't be reopened. A new sale needs a new quote.</p>
+  <div class="callout warn"><span class="t">Cancelling an order that has been paid</span>
+    <p>If the customer has paid anything, the dialog warns you that cancelling does <strong>not</strong> return the money. You arrange the refund yourself. Tick <span class="ui">Also mark … as refunded</span> only once the money has actually gone back to the customer, and the payments are recorded as refunded. Otherwise, refund each payment from the payments panel when the money is returned.</p>
+  </div>
+</section>
+
+<section class="pb">
+  <h2 id="s25"><span class="n">25</span>Customers</h2>
+  <p>A customer record is created the first time someone sends a quote request. The <strong>Customers</strong> list is searchable by name, phone, email, quote number or order number.</p>
+  <p>Each customer's page shows their contact details (phone, WhatsApp, email, location) and account figures (amount ordered, paid and outstanding), plus every quote, order and payment they have with you.</p>
+  <h3>How repeat customers are recognised</h3>
+  <p>When someone enquires, the system links the enquiry to an existing customer only if <strong>name, email, phone and WhatsApp all match</strong>. It ignores small differences such as capital letters, spacing or accents. A family member or colleague who shares a phone number is kept as a <em>separate</em> customer, so one person's orders and payments never end up on someone else's record. The <strong>Shared contact details</strong> panel lists other customers who used the same phone, WhatsApp or email, so you can see the connection yourself.</p>
+  <p>The details a customer typed on a specific enquiry are kept on that quote ("Also used on enquiries"), so what they submitted is never silently overwritten.</p>
+
+  <h2 id="s26"><span class="n">26</span>Settings</h2>
+  <p>Settings has a search box to find any option quickly, and nine sections. Every change is saved against your name in the activity log and takes effect on the website immediately.</p>
+
+  <h3>Business information</h3>
+  <ul>
+    <li><strong>WhatsApp &amp; contact:</strong> WhatsApp number, primary phone (used by the "Call us" buttons), business email, address/location. Empty fields are hidden on the site.</li>
+    <li><strong>Business identity:</strong> business name, default country (the dialling code customers' phone numbers start from on forms), a one- or two-sentence description (footer and default search description). Currency is shown for information: all amounts are in US dollars.</li>
+    <li><strong>Registered company:</strong> legal company name (used as the seller in the Terms of Sale), registration number and tax identification number (TIN). Shown in the footer and legal documents when filled in.</li>
+    <li><strong>Business hours</strong> for each day, and <strong>social media</strong> links (only filled-in networks are shown).</li>
+  </ul>
+
+  <h3>Website &amp; branding</h3>
+  <ul>
+    <li><strong>Logos and icons:</strong> a logo for light backgrounds, a logo for dark backgrounds, and the favicon (the small icon in browser tabs). Without a logo, the business name is shown as a text wordmark.</li>
+    <li><strong>Site title</strong> for browser tabs and bookmarks.</li>
+    <li><strong>Default dashboard theme</strong> (light or dark). Each administrator can still choose their own from the profile menu.</li>
+  </ul>
+
+  <h3>Commerce &amp; payments</h3>
+  <p>The <strong>vehicle payment schedule</strong>: the percentage of the agreed price due at the Deposit, Mombasa and Final stages. The three must total 100%. A change applies to <em>new</em> orders only. Existing orders keep the schedule their customer agreed to.</p>
+
+  <h3>Orders &amp; tracking</h3>
+  <ul>
+    <li><strong>Tracking numbers:</strong> the letters at the start (default <span class="mono">CLM</span>, 2–6 capital letters) and a view of the next number. Numbers already issued keep their prefix and still work.</li>
+    <li><strong>Tracking stages:</strong> rename a stage, change the description customers see, reorder stages or turn them off. Stages that trigger payments or completion are <strong>fixed</strong>: Vehicle purchased, Arrived at Mombasa, Ready for collection and Delivered (vehicles); Order confirmed, Packed and Delivered (parts). Other stages can be rearranged only between two fixed stages, so no setting can accidentally change when a payment falls due.</li>
+    <li><strong>How a spare part reaches the customer:</strong> the up-to-six steps shown on every spare-part page. Remove every step to hide the section.</li>
+  </ul>
+
+  <h3>Catalogue display</h3>
+  <p>Site-wide switches for what customers see. Turn off any vehicle fact (price, year, mileage, engine, transmission, fuel, drive, colours, origin, location, condition, availability tag, features, description) or spare-part fact (price, availability, stock quantity, part number, brand, category, compatibility, description) and it is hidden across the entire website. <strong>Website buttons</strong> switches the "Get a Quote", "WhatsApp" and "Call us" buttons on or off. To hide something on one listing only, use Customer visibility on that listing.</p>
+
+  <h3>Notifications</h3>
+  <table class="plain">
+    <thead><tr><th style="width:32%">Switch</th><th>Effect</th></tr></thead>
+    <tbody>
+      <tr><td><strong>New quote received</strong></td><td>Alert administrators when a customer requests a quotation, through the channels below.</td></tr>
+      <tr><td><strong>Automatic customer emails</strong></td><td>All the automatic customer emails in section 16. Sending a quotation yourself is never affected.</td></tr>
+      <tr><td><strong>Admin email notifications</strong></td><td>An email to every active administrator.</td></tr>
+      <tr><td><strong>Dashboard notifications</strong></td><td>An alert in the corner of the dashboard while it is open.</td></tr>
+      <tr><td><strong>Push notifications</strong></td><td>Alerts on staff phones and computers even when the dashboard is closed. Each person switches them on per device under <em>Notifications on this device</em>, and can see and remove their devices.</td></tr>
+    </tbody>
+  </table>
+  <p>A customer accepting a quotation online is always announced on every channel that is on. Security alerts about your own account (new-device sign-in, sign-in blocked) always reach your devices.</p>
+
+  <h3>SEO &amp; social</h3>
+  <p>The default search-engine title and description for the home page and any page without its own (vehicle and part pages write their own). Switches for publishing the <strong>sitemap</strong> and allowing <strong>search engine indexing</strong>. Keep both on for a live site. Turning indexing off hides the site from Google.</p>
+
+  <h3>Legal documents</h3>
+  <p>Edit the Terms of Use, Terms of Sale, Privacy Policy and Payment Safety pages. Each has a title, an optional highlighted warning, an introduction and numbered sections you can add, reorder, edit or delete. Company details are filled in automatically from Business information. Changes <strong>save automatically</strong> as you type and are live straight away. <span class="ui">Preview as customers see it</span> shows the published page.</p>
+  <div class="callout warn"><span class="t">Before you rely on them</span>
+    <p>The documents are a professionally structured starting point written for how this business operates: importing via Mombasa, staged payments and manual payment verification. They are not legal advice. Have them reviewed by a lawyer familiar with South Sudanese law before launch.</p>
+  </div>
+
+  <h3>Admin users &amp; security</h3>
+  <ul>
+    <li><strong>Administrator account:</strong> your name (shown beside everything you record), email change (confirmed by email before it takes effect), role, 2FA status, last sign-in.</li>
+    <li><strong>Password &amp; recovery:</strong> change your password (at least 12 characters, current password required). Changing it signs out all other devices. You can also email yourself a reset link, or sign out of every session.</li>
+    <li><strong>Two-factor authentication:</strong> scan the QR code with an authenticator app and confirm a code to switch it on.</li>
+    <li><strong>Login &amp; session security:</strong> the business-wide controls (<em>Require 2FA</em>, <em>Allow password recovery</em>, <em>Session timeout</em>), your current and active sessions with the option to sign any out, and your last 20 sign-ins, failed attempts and sign-outs.</li>
+    <li><strong>Security activity:</strong> the full audit log of every administrative action (who, when, what it affected and what changed), filterable by administrator.</li>
+    <li><strong>Dashboard app:</strong> install the dashboard on this device.</li>
+  </ul>
+</section>
+
+<!-- ═══════════════════════ PART C ═══════════════════════ -->
+<section class="part-page">
+  <div class="part-banner">
+    <div class="num">Part C</div>
+    <h1>Complete walkthroughs</h1>
+    <p>How the screens come together for a real sale.</p>
+  </div>
+
+  <h2 id="s27"><span class="n">27</span>Selling a vehicle, start to finish</h2>
+  <p class="muted">Example: a customer in Juba buys a 2021 Toyota Harrier listed at $22,000. The agreed total with shipping and clearing is $26,000. The default 50/25/25 schedule applies.</p>
+  <ol class="steps">
+    <li><strong>List the car.</strong> Vehicles → Add vehicle. Enter the details, add the main photo and supporting photos, save and review the draft, then Publish. It appears on the Cars page.</li>
+    <li><strong>Customer enquires.</strong> They open the Harrier and press <em>Request this vehicle</em>. You receive an email, a push alert and a dashboard banner. The quote appears as <em>New</em>, already linked to the car, with a line for it.</li>
+    <li><strong>Talk to them.</strong> Call or WhatsApp the customer, then click <em>Mark as contacted</em>.</li>
+    <li><strong>Price the quotation.</strong> Check the vehicle line (reference <span class="mono">CLM-V-…</span> filled in, $22,000), add shipping and clearing, set the validity date, and confirm the payment instructions and terms. Save, then generate the PDF to check it.</li>
+    <li><strong>Send it.</strong> Send → Email and WhatsApp with the PDF. Status: <em>Quote sent</em>.</li>
+    <li><strong>Customer accepts.</strong> They press <em>Accept quotation</em> on their link. You are alerted, and the quote shows the green acceptance banner.</li>
+    <li><strong>Convert.</strong> Convert to order → tick the confirmation → confirm. Order <span class="mono">CLM-O-2026-…</span> is created with stages of $13,000 / $6,500 / $6,500. The customer receives their order confirmation and payment instructions.</li>
+    <li><strong>Deposit arrives.</strong> Check your bank, then on the order record $13,000 against the Initial payment with the bank reference. The order becomes <em>Deposit confirmed</em>, tracking activates, and the customer's receipt includes their tracking number.</li>
+    <li><strong>Buy, inspect and ship.</strong> Post updates as they happen: Inspection completed → Export documentation → Vehicle exported → Loaded for shipping → In transit, each with date and location. Set the expected delivery window.</li>
+    <li><strong>Arrival at Mombasa.</strong> Post <em>Arrived at Mombasa</em>. The Mombasa payment ($6,500) becomes due and the customer's update email says so. Record it when received.</li>
+    <li><strong>Clearing and transport.</strong> Post Clearing → Transport to South Sudan.</li>
+    <li><strong>Ready for collection.</strong> Post <em>Ready for collection</em>. The Final payment ($6,500) becomes due and the order shows <em>Awaiting final payment</em>. Record it when received.</li>
+    <li><strong>Handover.</strong> With the balance at $0, post <em>Delivered</em>. The order becomes <em>Completed</em>. If you handed over the specific listed car, mark the vehicle <em>Sold</em>, and later <em>Archive</em> it.</li>
+  </ol>
+
+  <h2 id="s28"><span class="n">28</span>Selling spare parts, start to finish</h2>
+  <ol class="steps">
+    <li><strong>List the part</strong> with its part number, price (or leave it priced on enquiry), stock, availability and fitment rules. Publish.</li>
+    <li><strong>Customer builds a list</strong> of parts on the website and sends it for a quote. It arrives with every part itemised and linked.</li>
+    <li><strong>Quote it:</strong> confirm fitment with the customer, price any on-enquiry parts, add shipping if applicable, and send.</li>
+    <li><strong>Customer accepts → Convert.</strong> Stock is reserved and a single 100% payment stage is created.</li>
+    <li><strong>Record the payment</strong> when received. Tracking activates automatically and the customer receives their tracking number.</li>
+    <li><strong>Post updates:</strong> Processing → Packed → Dispatched → In transit → Out for delivery → Delivered. The order completes on delivery.</li>
+  </ol>
+  <p>For a part you don't stock, the customer uses Get a Quote. Once you have sourced it, create its listing (a draft is fine), link the quote line to the new reference, and convert.</p>
+
+  <h2 id="s29"><span class="n">29</span>A suggested daily routine</h2>
+  <div class="grid2">
+    <div class="card"><h4>Every morning</h4>
+      <ul>
+        <li>Open the Dashboard. Answer every quote in <em>Waiting for a reply</em>.</li>
+        <li>Check the bank and mobile-money accounts and record any payments received against the right orders.</li>
+        <li>Post tracking updates for anything that moved, and adjust delivery windows.</li>
+      </ul>
+    </div>
+    <div class="card"><h4>Every week</h4>
+      <ul>
+        <li>Review quotes in <em>Quote sent</em>, follow up, or mark them lost or expired.</li>
+        <li>Review Orders for balances due, especially Mombasa and final payments.</li>
+        <li>Update stock counts and availability tags. Archive sold vehicles.</li>
+        <li>Glance at Security activity for anything unexpected.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ PART D ═══════════════════════ -->
+<section class="part-page">
+  <div class="part-banner">
+    <div class="num">Part D</div>
+    <h1>Reference</h1>
+    <p>Statuses, reference numbers, rules and answers to common questions.</p>
+  </div>
+
+  <h2 id="s30"><span class="n">30</span>Status glossary</h2>
+  <table>
+    <thead><tr><th style="width:20%">Record</th><th>Statuses</th></tr></thead>
+    <tbody>
+      <tr><td>Vehicle</td><td>Draft · Published · Reserved · Sold · Archived</td></tr>
+      <tr><td>Spare part</td><td>Draft · Published · Archived</td></tr>
+      <tr><td>Part availability tag</td><td>In stock · Low stock · Ready to ship · Available to order · Out of stock · Discontinued</td></tr>
+      <tr><td>Quote</td><td>New · Contacted · Quote sent · Accepted · Won · Lost · Expired</td></tr>
+      <tr><td>Order (vehicle)</td><td>Pending deposit · Deposit confirmed · Processing · Awaiting final payment · Completed · Cancelled</td></tr>
+      <tr><td>Order (parts)</td><td>Awaiting payment · Processing · Completed · Cancelled</td></tr>
+      <tr><td>Payment stage</td><td>Pending · Due · Partially paid · Paid</td></tr>
+      <tr><td>Payment</td><td>Confirmed (recorded by staff) · Rejected (recorded in error) · Refunded. Pending, Submitted, Under verification and Failed are reserved for future online payment providers.</td></tr>
+      <tr><td>Payment method</td><td>Bank transfer · Mobile money · Cash / other</td></tr>
+      <tr><td>Tracking (vehicle)</td><td>Vehicle purchased · Inspection completed · Export documentation · Vehicle exported · Loaded for shipping · In transit · Arrived at Mombasa · Clearing · Transport to South Sudan · Ready for collection · Delivered</td></tr>
+      <tr><td>Tracking (parts)</td><td>Order confirmed · Processing · Packed · Dispatched · In transit · Out for delivery · Delivered</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="s31"><span class="n">31</span>Reference numbers</h2>
+  <p>Every number is generated automatically, never repeats, and restarts its count each calendar year.</p>
+  <table>
+    <thead><tr><th style="width:26%">Record</th><th style="width:30%">Format</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td>Vehicle listing</td><td class="mono">CLM-V-YYYY-######</td><td class="mono">CLM-V-2026-000123</td></tr>
+      <tr><td>Spare-part listing</td><td class="mono">CLM-SP-YYYY-######</td><td class="mono">CLM-SP-2026-000045</td></tr>
+      <tr><td>Quote</td><td class="mono">CLM-Q-YYYY-######</td><td class="mono">CLM-Q-2026-000045</td></tr>
+      <tr><td>Order</td><td class="mono">CLM-O-YYYY-######</td><td class="mono">CLM-O-2026-000012</td></tr>
+      <tr><td>Tracking number</td><td class="mono">PREFIX-YYYY-######</td><td class="mono">CLM-2026-000125</td></tr>
+    </tbody>
+  </table>
+  <p>Only the tracking prefix can be changed (Settings → Orders &amp; tracking). The tracking number is the one customers type, so it is kept short.</p>
+
+  <h2 id="s32"><span class="n">32</span>Rules the system enforces</h2>
+  <p>These safeguards are deliberate. If the system refuses an action, it explains why on screen.</p>
+  <table class="plain">
+    <thead><tr><th style="width:45%">The system will not let you…</th><th>Because…</th></tr></thead>
+    <tbody>
+      <tr><td>Convert a quote that hasn't been sent and accepted</td><td>Every order must rest on an agreed quotation.</td></tr>
+      <tr><td>Convert a quote with an item line not linked to a listing</td><td>An order must name exactly what was sold.</td></tr>
+      <tr><td>Put a vehicle and parts in the same order</td><td>They follow different payment rules. Two orders are created instead.</td></tr>
+      <tr><td>Convert when a part lacks stock</td><td>Stock can't be oversold.</td></tr>
+      <tr><td>Edit prices on an accepted quote without reopening it</td><td>Agreed figures change only through an audited revision.</td></tr>
+      <tr><td>Record more than a stage's outstanding balance</td><td>Excess belongs to the next stage.</td></tr>
+      <tr><td>Delete a payment</td><td>The payment record is permanent. Reverse it instead.</td></tr>
+      <tr><td>Activate tracking before the deposit (vehicle) or full payment (parts)</td><td>Tracking starts when the order is paid for.</td></tr>
+      <tr><td>Mark a vehicle <em>Delivered</em>, or parts <em>Packed</em> or later, with a balance outstanding</td><td>Goods are released only when paid in full.</td></tr>
+      <tr><td>Cancel a completed (delivered) order</td><td>That sale has been handed over.</td></tr>
+      <tr><td>Update tracking or record payments on a cancelled order</td><td>A cancelled order is closed.</td></tr>
+      <tr><td>Set payment percentages that don't total 100%</td><td>A vehicle must be paid in full.</td></tr>
+      <tr><td>Move a fixed tracking stage</td><td>Payments and completion depend on those stages.</td></tr>
+      <tr><td>Delete a vehicle, part, order, customer or administrator</td><td>History must stay intact. Archive, cancel or deactivate instead.</td></tr>
+      <tr><td>Require 2FA before setting it up yourself</td><td>It would lock you out.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="s33"><span class="n">33</span>Questions and troubleshooting</h2>
+  <div class="keep"><h4>A vehicle I published isn't on the website.</h4>
+  <p>Check its status is <em>Published</em> (reserved, sold and archived vehicles are not listed). Refresh the page. Changes are immediate.</p></div>
+  <div class="keep"><h4>The customer says they didn't get the quotation email.</h4>
+  <p>Ask them to check spam. Confirm the email address on the quote's customer card. You can always resend by WhatsApp from the same Send dialog.</p></div>
+  <div class="keep"><h4>I recorded a payment against the wrong order or amount.</h4>
+  <p>Reverse it (Recorded in error, with a reason), then record the correct payment. Both remain in the history.</p></div>
+  <div class="keep"><h4>I posted the wrong tracking stage.</h4>
+  <p>Void the update with a reason, then post the correct one. The customer's timeline and any payment stages it opened correct themselves.</p></div>
+  <div class="keep"><h4>The customer's tracking number "can't be found".</h4>
+  <p>Check the order: tracking only exists once the deposit (vehicle) or full payment (parts) is recorded. Use the copy or WhatsApp button on the order to send the exact number.</p></div>
+  <div class="keep"><h4>Conversion to an order fails.</h4>
+  <p>Read the message. It names the line with no listing reference or the part short of stock. Fix it on the quote, save, and convert again.</p></div>
+  <div class="keep"><h4>The customer wants to change something after accepting.</h4>
+  <p>If not yet converted: Reopen for revision, edit, save and resend. If already an order: cancel it (dealing with any payments already received) and issue a new quote.</p></div>
+  <div class="keep"><h4>I'm locked out after wrong passwords.</h4>
+  <p>Wait up to 15 minutes, or use Forgot password. If email doesn't arrive, your developer can issue a one-time reset link.</p></div>
+  <div class="keep"><h4>I lost the phone with my authenticator app.</h4>
+  <p>Contact your developer to reset two-factor authentication on your account, then set it up again on the new phone.</p></div>
+  <div class="keep"><h4>I'm not getting push notifications.</h4>
+  <p>Check that Push notifications is on in Settings → Notifications, that you switched them on for this device, and that the phone allows notifications for the browser or installed app. On iPhone, install the dashboard to the Home Screen first.</p></div>
+  <div class="keep"><h4>Can I change the About Us text?</h4>
+  <p>The About Us page currently uses placeholder company text. Send your final wording to your developer. Contact details on that page come from Settings and update themselves.</p></div>
+
+  <h2 id="s34"><span class="n">34</span>What your developer looks after</h2>
+  <p>A few tasks sit outside the dashboard on purpose, because they need access that shouldn't sit behind an everyday login:</p>
+  <ul>
+    <li><strong>Creating new administrator accounts</strong>, and emergency password or 2FA resets.</li>
+    <li><strong>Hosting and domain:</strong> the site runs on Vercel, with the database, files and sign-in on Supabase, and error monitoring by Sentry. Uploaded photographs are stored securely and served quickly worldwide.</li>
+    <li><strong>Backups and recovery</strong> of the database and stored files.</li>
+    <li><strong>Email delivery settings</strong> (the service that sends system emails).</li>
+    <li><strong>New categories, new fields, content changes</strong> to fixed pages such as About Us, and future features such as customer accounts, online payment providers and multiple currencies. The system was built so these can be added without rebuilding it.</li>
+  </ul>
+  <div class="callout"><span class="t">Security in one paragraph</span>
+    <p>Every dashboard page and action checks, on the server, that the person is a signed-in and active administrator with permission. Hiding a button is never the only protection. All form input is validated on the server. The database is locked against direct outside access. Payment card details are never stored, because the system does not take card payments. Customers can see only their own tracking progress and quotation, through numbers and links issued to them. Every important action is logged with who did it and when.</p>
+  </div>
+
+  <p class="sig">EGO-Lines Automotive · Website &amp; Dashboard Guide · Edition 1.0, September 2026.<br>This guide describes the platform as delivered. Keep it with your handover documents and share it with every new member of staff who will use the dashboard.</p>
+</section>
+
+</body>
+</html>
