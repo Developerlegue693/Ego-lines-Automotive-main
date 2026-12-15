@@ -1,6 +1,6 @@
-# Crownline Motors
+# Ego lines Automotive
 
-Vehicle dealership & import platform for South Sudan, sourcing from Japan and Korea.
+Vehicle dealership & import platform for East Africa, sourcing from Japan and Korea.
 
 ## Stack
 Next.js (App Router) · TypeScript · Tailwind CSS · shadcn/ui · Prisma · Supabase (Postgres, Auth, Storage) · Zod · Vitest · Playwright
